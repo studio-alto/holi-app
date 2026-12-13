@@ -12,6 +12,48 @@ let settings = { on: true, volume: 50 };
 
 export function setSoundSettings({ on, volume }) {
   settings = { on: on !== false, volume: typeof volume === 'number' ? volume : 50 };
+  setPlaybackSession();
+}
+
+// iPhone: por defecto el audio web se silencia con el interruptor de
+// silencio. Con la sesión de audio en modo "playback" (Safari 17+) Holí
+// suena igual, como un video. Si no hay sonidos activados, se deja en "auto"
+// para no interrumpir la música de la persona.
+function setPlaybackSession() {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.audioSession) {
+      const want = settings.on ? 'playback' : 'auto';
+      if (navigator.audioSession.type !== want) navigator.audioSession.type = want;
+    }
+  } catch {
+    /* navegador sin soporte */
+  }
+}
+
+// Respaldo para iOS más antiguos: reproducir un <audio> mudo una vez cambia
+// la sesión de audio a modo "reproducción" y el Web Audio deja de respetar
+// el interruptor de silencio.
+let silentEl;
+function playSilentHtmlAudio() {
+  try {
+    if (!silentEl) {
+      const rate = 8000, n = 800; // 0.1 s de silencio
+      const buf = new ArrayBuffer(44 + n);
+      const v = new DataView(buf);
+      const w = (o, str) => [...str].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+      w(36, 'data'); v.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+      silentEl = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+      silentEl.setAttribute('playsinline', '');
+    }
+    const p = silentEl.play();
+    if (p && p.catch) p.catch(() => {});
+  } catch {
+    /* sin soporte */
+  }
 }
 
 function getCtx() {
@@ -32,7 +74,10 @@ export function unlockAudioOnFirstTouch() {
   // No solo el primer toque: iOS vuelve a bloquear el audio cada vez que la
   // app sale a segundo plano, así que lo reactivamos en cualquier toque.
   const unlock = () => {
+    if (!settings.on) return;
+    setPlaybackSession();
     if (audioCtx && audioCtx.state === 'running') return;
+    playSilentHtmlAudio();
     const ctx = getCtx();
     if (!ctx) return;
     const buf = ctx.createBuffer(1, 1, 22050);

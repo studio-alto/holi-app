@@ -22,6 +22,10 @@ async function hasNewerBuild() {
   }
 }
 
+// Para la pantalla de Configuración: fecha de esta versión y revisión manual.
+export const BUILD_ID = CURRENT_BUILD;
+export { hasNewerBuild };
+
 export function watchServiceWorkerUpdates(onUpdateReady) {
   let notified = false;
   const notify = () => {

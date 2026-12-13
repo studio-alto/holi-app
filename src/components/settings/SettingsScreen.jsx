@@ -13,6 +13,7 @@ import {
 import Switch from '../shared/Switch';
 import { computeAccountInfo, getDndDayChips, getLegalItems, getNotifCats, exportStateAsCsv } from '../../utils/settings';
 import { downloadTextFile } from '../../utils/download';
+import { BUILD_ID, hasNewerBuild } from '../../utils/swUpdate';
 import { subscribeToPush, syncSubscription, pushPermissionState, sendTestPush, lastPushSync } from '../../utils/push';
 import { playSound } from '../../utils/sound';
 import { printReport } from '../../utils/report';
@@ -434,8 +435,16 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
           </div>
           <Divider />
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 11.5, color: 'var(--text-3)' }}>Última verificación: {state.lastUpdateCheck}</div>
-            <button onClick={() => addToast('Estás en la última versión')} style={{ padding: '8px 12px', background: 'var(--surface2)', color: 'var(--text)', border: 'none', borderRadius: 999, fontSize: 12, fontWeight: 500, cursor: 'pointer' }}>
+            <div style={{ fontSize: 11.5, color: 'var(--text-3)' }}>
+              Versión: {BUILD_ID ? new Date(BUILD_ID).toLocaleString('es', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'desarrollo'}
+            </div>
+            <button
+              onClick={async () => {
+                if (await hasNewerBuild()) {
+                  addToast('Hay una versión nueva. Actualizando…');
+                  setTimeout(() => window.location.reload(), 900);
+                } else addToast('✓ Estás en la última versión');
+              }} style={{ padding: '8px 12px', background: 'var(--surface2)', color: 'var(--text)', border: 'none', borderRadius: 999, fontSize: 12, fontWeight: 500, cursor: 'pointer' }}>
               Verificar
             </button>
           </div>
