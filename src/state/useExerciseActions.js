@@ -45,12 +45,12 @@ export function useExerciseActions(state, update, addToast) {
 
   // Crear (id null) o editar una rutina. Conserva el avance de hoy de los
   // ejercicios que siguen teniendo el mismo nombre.
-  const saveRoutine = (id, { name, exercises }) => {
+  const saveRoutine = (id, { name, key = 'body', exercises }) => {
     const desc = exercises.map((e) => e.name).slice(0, 3).join(', ') + (exercises.length > 3 ? '…' : '');
     if (!id) {
       const newId = `r${Date.now()}`;
       update((prev) => ({
-        routines: [...prev.routines, { id: newId, key: 'body', custom: true, name, desc, exercises: exercises.map((e) => ({ ...e, done: 0 })) }],
+        routines: [...prev.routines, { id: newId, key, custom: true, name, desc, exercises: exercises.map((e) => ({ ...e, done: 0 })) }],
         selectedRoutineIds: [...prev.selectedRoutineIds, newId],
       }));
       playSound('success');
@@ -61,7 +61,7 @@ export function useExerciseActions(state, update, addToast) {
       routines: prev.routines.map((r) => {
         if (r.id !== id) return r;
         const done = Object.fromEntries(r.exercises.map((e) => [e.name, e.done]));
-        return { ...r, name, desc, exercises: exercises.map((e) => ({ ...e, done: Math.min(e.sets, done[e.name] || 0) })) };
+        return { ...r, name, key, desc, exercises: exercises.map((e) => ({ ...e, done: Math.min(e.sets, done[e.name] || 0) })) };
       }),
     }));
     addToast('✓ Rutina actualizada');

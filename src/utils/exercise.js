@@ -2,6 +2,8 @@ const MOTIVATIONS = {
   glutes: 'Hoy es día de piernas, ¡vamos con todo!',
   arms: 'Hoy es día de brazos, ¡a trabajar!',
   full: 'Full body hoy, cada músculo cuenta',
+  pilates: 'Pilates hoy: centro firme, respiración tranquila',
+  yoga: 'Yoga hoy: respira, estira y suelta',
 };
 
 export function computeExerciseDerived(state) {
@@ -46,7 +48,7 @@ export function computeExerciseDerived(state) {
       exercises: r.exercises.map((ex, i) => ({
         idx: i,
         isDone: ex.done >= ex.sets,
-        label: `${i + 1}. ${ex.name} (${ex.sets}x${ex.reps})`,
+        label: `${i + 1}. ${ex.name} (${ex.sets}x${ex.reps}${ex.unit === 'seg' ? ' seg' : ''})`,
         done: ex.done,
         sets: ex.sets,
       })),

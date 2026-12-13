@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import FixedOverlayLayer from '../shared/FixedOverlayLayer';
 import { CloseIcon } from '../icons/Icons';
+import RoutineIcon from './RoutineIcon';
+
+export const ROUTINE_TYPES = [
+  { key: 'body', label: 'Full body' },
+  { key: 'legs', label: 'Piernas' },
+  { key: 'arm', label: 'Brazos' },
+  { key: 'pilates', label: 'Pilates' },
+  { key: 'yoga', label: 'Yoga' },
+];
 
 const inputStyle = {
   width: '100%', padding: '12px 14px', borderRadius: 14, border: '0.5px solid var(--border)', fontSize: 16,
@@ -23,14 +32,15 @@ function NumberBox({ label, value, onChange }) {
   );
 }
 
-const emptyExercise = () => ({ name: '', sets: 3, reps: 12 });
+const emptyExercise = () => ({ name: '', sets: 3, reps: 12, unit: 'reps' });
 
 // Crear o editar una rutina: nombre + ejercicios con series y repeticiones.
 export default function RoutineEditor({ routine, canDelete, onSave, onDelete, onCancel }) {
   const [name, setName] = useState(routine ? routine.name : '');
   const [exercises, setExercises] = useState(
-    routine && routine.exercises.length ? routine.exercises.map((e) => ({ name: e.name, sets: e.sets, reps: e.reps })) : [emptyExercise()]
+    routine && routine.exercises.length ? routine.exercises.map((e) => ({ name: e.name, sets: e.sets, reps: e.reps, unit: e.unit === 'seg' ? 'seg' : 'reps' })) : [emptyExercise()]
   );
+  const [kind, setKind] = useState(routine ? routine.key || 'body' : 'body');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const setEx = (i, key, value) => setExercises((list) => list.map((e, j) => (j === i ? { ...e, [key]: value } : e)));
@@ -41,7 +51,9 @@ export default function RoutineEditor({ routine, canDelete, onSave, onDelete, on
     if (!canSave) return;
     onSave({
       name: name.trim(),
+      key: kind,
       exercises: valid.map((e) => ({
+        ...(e.unit === 'seg' ? { unit: 'seg' } : {}),
         name: e.name.trim(),
         sets: Math.max(1, Math.min(20, Math.round(Number(e.sets) || 1))),
         reps: Math.max(1, Math.min(500, Math.round(Number(e.reps) || 1))),
@@ -62,6 +74,24 @@ export default function RoutineEditor({ routine, canDelete, onSave, onDelete, on
           <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginBottom: 8 }}>Nombre</div>
           <input aria-label="Nombre de la rutina" placeholder="Ej. Glúteos y abdomen" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} style={inputStyle} />
 
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: '18px 0 8px' }}>Tipo</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {ROUTINE_TYPES.map((t) => {
+              const sel = kind === t.key;
+              return (
+                <button
+                  key={t.key}
+                  onClick={() => setKind(t.key)}
+                  aria-pressed={sel}
+                  style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 13px', borderRadius: 999, border: sel ? '1px solid var(--ink)' : '1px solid var(--border)', background: sel ? 'var(--ink)' : 'var(--surface)', color: sel ? 'var(--on-ink)' : 'var(--text-2)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+                >
+                  <RoutineIcon routineKey={t.key} size={15} color={sel ? 'currentColor' : '#6FAE82'} />
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+
           <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: '18px 0 8px' }}>Ejercicios</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {exercises.map((ex, i) => (
@@ -81,7 +111,19 @@ export default function RoutineEditor({ routine, canDelete, onSave, onDelete, on
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <NumberBox label="SERIES" value={ex.sets} onChange={(v) => setEx(i, 'sets', v)} />
-                  <NumberBox label="REPETICIONES / SEG" value={ex.reps} onChange={(v) => setEx(i, 'reps', v)} />
+                  <NumberBox label={ex.unit === 'seg' ? 'SEGUNDOS' : 'REPETICIONES'} value={ex.reps} onChange={(v) => setEx(i, 'reps', v)} />
+                </div>
+                <div style={{ display: 'flex', background: 'var(--surface2)', borderRadius: 999, padding: 3, alignSelf: 'flex-start' }}>
+                  {[['reps', 'Repeticiones'], ['seg', 'Segundos']].map(([u, l]) => (
+                    <button
+                      key={u}
+                      onClick={() => setEx(i, 'unit', u)}
+                      aria-pressed={ex.unit === u}
+                      style={{ padding: '5px 12px', borderRadius: 999, border: 'none', fontSize: 12, fontWeight: 600, cursor: 'pointer', background: ex.unit === u ? 'var(--surface)' : 'transparent', color: ex.unit === u ? 'var(--text)' : 'var(--text-3)' }}
+                    >
+                      {l}
+                    </button>
+                  ))}
                 </div>
               </div>
             ))}

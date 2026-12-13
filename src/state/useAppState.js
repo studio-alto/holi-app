@@ -43,6 +43,7 @@ export const defaultState = {
   // Registro diario real (ver utils/history.js): racha, porcentajes y
   // gráficos semanales se calculan a partir de history + el día en curso.
   dataVersion: 2,
+  routinesVersion: 2,
   currentDay: null,
   history: {},
   lastCelebratedStreak: 0,
@@ -85,8 +86,28 @@ export const defaultState = {
       exercises: [
         { name: 'Sentadillas', sets: 3, reps: 15, done: 0 },
         { name: 'Flexiones', sets: 3, reps: 12, done: 0 },
-        { name: 'Plancha', sets: 3, reps: 30, done: 0 },
+        { name: 'Plancha', sets: 3, reps: 30, unit: 'seg', done: 0 },
         { name: 'Zancadas', sets: 3, reps: 12, done: 0 },
+      ],
+    },
+    {
+      id: 'pilates', key: 'pilates', name: 'Pilates', desc: 'Core, postura y control',
+      exercises: [
+        { name: 'The Hundred', sets: 1, reps: 100, done: 0 },
+        { name: 'Roll up', sets: 3, reps: 8, done: 0 },
+        { name: 'Puente de hombros', sets: 3, reps: 12, done: 0 },
+        { name: 'Círculos de pierna', sets: 2, reps: 10, done: 0 },
+        { name: 'Plancha', sets: 3, reps: 30, unit: 'seg', done: 0 },
+      ],
+    },
+    {
+      id: 'yoga', key: 'yoga', name: 'Yoga', desc: 'Flexibilidad y respiración',
+      exercises: [
+        { name: 'Saludo al sol', sets: 1, reps: 3, done: 0 },
+        { name: 'Perro boca abajo', sets: 3, reps: 30, unit: 'seg', done: 0 },
+        { name: 'Guerrero II', sets: 2, reps: 30, unit: 'seg', done: 0 },
+        { name: 'Árbol', sets: 2, reps: 30, unit: 'seg', done: 0 },
+        { name: 'Postura del niño', sets: 1, reps: 60, unit: 'seg', done: 0 },
       ],
     },
   ],
@@ -170,6 +191,13 @@ function loadInitialState() {
         parsed.routines = parsed.routines.map((r) => ({ ...r, exercises: r.exercises.map((ex) => ({ ...ex, done: 0 })) }));
       }
       parsed.dataVersion = 2;
+    }
+    // Agrega Pilates y Yoga una sola vez (si luego se eliminan, no vuelven).
+    if ((parsed.routinesVersion || 1) < 2 && Array.isArray(parsed.routines)) {
+      const have = new Set(parsed.routines.map((r) => r.id));
+      const extra = defaultState.routines.filter((r) => (r.id === 'pilates' || r.id === 'yoga') && !have.has(r.id));
+      parsed.routines = [...parsed.routines, ...extra.map((r) => ({ ...r, exercises: r.exercises.map((e) => ({ ...e })) }))];
+      parsed.routinesVersion = 2;
     }
     return {
       ...defaultState,
