@@ -40,13 +40,15 @@ export const defaultState = {
   obPlan: 'annual',
   obPlanType: '',
 
-  // Demo dashboard data (would come from real daily logs in production)
-  streak: 4,
-  waterTodayMl: 1250,
+  // Registro diario real (ver utils/history.js): racha, porcentajes y
+  // gráficos semanales se calculan a partir de history + el día en curso.
+  dataVersion: 2,
+  currentDay: null,
+  history: {},
+  lastCelebratedStreak: 0,
+  waterTodayMl: 0,
   waterGoalMl: 2000,
   waterQuickAmount: 250,
-  // Past 6 days (Dom-Vie), ml logged — today (Sáb) is derived live from waterTodayMl
-  waterHistoryMl: [1800, 2100, 1600, 2200, 1500, 1900],
   // Only used when notif.cats.water is on — daily push reminder time
   waterReminderTime: '12:00',
 
@@ -54,7 +56,6 @@ export const defaultState = {
   // (see personalizeMeds in utils/templates.js) — stays empty until then,
   // since Medicamentos isn't reachable before onboardingDone anyway.
   meds: [],
-  medWeekPct: 85,
   medEditMode: false,
   medModalOpen: false,
   editingMedId: null,
@@ -72,8 +73,8 @@ export const defaultState = {
     {
       id: 'arms', key: 'arm', name: 'Brazos de acero', desc: 'Flexiones, mancuernas, poleas',
       exercises: [
-        { name: 'Flexiones', sets: 4, reps: 15, done: 4 },
-        { name: 'Mancuernas', sets: 3, reps: 12, done: 3 },
+        { name: 'Flexiones', sets: 4, reps: 15, done: 0 },
+        { name: 'Mancuernas', sets: 3, reps: 12, done: 0 },
         { name: 'Poleas', sets: 3, reps: 15, done: 0 },
       ],
     },
@@ -90,11 +91,9 @@ export const defaultState = {
   selectedRoutineIds: ['arms'],
   // Only used when notif.cats.exercise is on — daily push reminder time
   exerciseReminderTime: '18:00',
-  exWeek: [
-    { day: 'L', done: true }, { day: 'M', done: true }, { day: 'X', done: true }, { day: 'J', done: true },
-    { day: 'V', done: false }, { day: 'S', done: false }, { day: 'D', done: false },
-  ],
-  longestStreak: 14,
+  // "Hoy Importa": horas del recordatorio de la frase (notif.cats.diary)
+  fraseMorningTime: '08:00',
+  fraseNightTime: '20:30',
 
   skincare: {
     period: 'am',
@@ -105,12 +104,6 @@ export const defaultState = {
     // then, since Piel isn't reachable before onboardingDone anyway.
     am: [],
     pm: [],
-    // Past 7 days AM/PM completion — used to compute the weekly skincare stat on Progreso
-    history: [
-      { day: 'L', am: true, pm: true }, { day: 'M', am: true, pm: false }, { day: 'X', am: true, pm: true },
-      { day: 'J', am: false, pm: false }, { day: 'V', am: true, pm: true }, { day: 'S', am: true, pm: true },
-      { day: 'D', am: false, pm: true },
-    ],
   },
   newStepText: '',
 
@@ -143,22 +136,14 @@ export const defaultState = {
   diary: {
     mood: null,
     text: '',
-    entries: [
-      { id: 1, date: 'ayer', mood: '😊', text: 'Hoy me sentí productiva y en calma.' },
-      { id: 2, date: 'hace 2 días', mood: '😴', text: 'Cansada pero agradecida por el día.' },
-    ],
+    entries: [],
   },
 
   // Salud bottom sheet
   saludModalOpen: false,
 
   // Notificaciones
-  notifFeed: [
-    { isMed: true, title: 'Hora de tu Anticonceptivo', desc: '1 píldora · 08:00 · con el desayuno', time: '8:02 a.m.' },
-    { isSun: true, title: 'Bloqueador solar', desc: 'No olvides tu SPF 50+ antes de salir', time: '9:15 a.m.' },
-    { isWater: true, title: '¡Vas bien con el agua!', desc: 'Llevas 60% de tu meta diaria', time: '11:40 a.m.' },
-    { isStreak: true, title: 'Racha activa', desc: 'Llevas 12 días seguidos cuidándote', time: 'Ayer' },
-  ],
+  // (La pantalla de Notificaciones ahora muestra los recordatorios reales del día.)
 };
 
 function loadInitialState() {
@@ -167,6 +152,21 @@ function loadInitialState() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState;
     const parsed = JSON.parse(raw);
+    // Usuarias que vienen de la versión con datos de ejemplo: se quitan las
+    // entradas de diario de muestra y los datos semanales inventados.
+    if (parsed.dataVersion !== 2) {
+      if (parsed.diary && Array.isArray(parsed.diary.entries)) {
+        parsed.diary = { ...parsed.diary, entries: parsed.diary.entries.filter((e) => e.id !== 1 && e.id !== 2) };
+      }
+      ['streak', 'longestStreak', 'medWeekPct', 'waterHistoryMl', 'exWeek', 'notifFeed'].forEach((k) => delete parsed[k]);
+      if (parsed.skincare) delete parsed.skincare.history;
+      // La versión anterior nunca reiniciaba el día: esos contadores no son reales.
+      parsed.waterTodayMl = 0;
+      if (Array.isArray(parsed.routines)) {
+        parsed.routines = parsed.routines.map((r) => ({ ...r, exercises: r.exercises.map((ex) => ({ ...ex, done: 0 })) }));
+      }
+      parsed.dataVersion = 2;
+    }
     return {
       ...defaultState,
       ...parsed,
@@ -200,7 +200,12 @@ export function useAppState() {
   }, [state]);
 
   const update = useCallback((patch) => {
-    setState((prev) => ({ ...prev, ...(typeof patch === 'function' ? patch(prev) : patch) }));
+    setState((prev) => {
+      const p = typeof patch === 'function' ? patch(prev) : patch;
+      // Sin cambios (p. ej. la revisión de "cambio de día"): no re-renderizar ni guardar.
+      if (!p || Object.keys(p).length === 0) return prev;
+      return { ...prev, ...p };
+    });
   }, []);
 
   const toggleInArray = useCallback((key, value) => {

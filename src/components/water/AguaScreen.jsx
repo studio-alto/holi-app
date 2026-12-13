@@ -10,11 +10,12 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
   const waterGoalMl = state.waterGoalMl;
   const waterPct = Math.min(100, Math.round((waterTodayMl / waterGoalMl) * 100));
 
-  const history = buildWaterHistory(state.waterHistoryMl, waterTodayMl, waterGoalMl);
-  const allMl = [...state.waterHistoryMl, waterTodayMl];
-  const avgMl = Math.round(allMl.reduce((sum, v) => sum + v, 0) / allMl.length);
-  const minMl = Math.min(...allMl);
-  const maxMl = Math.max(...allMl);
+  const history = buildWaterHistory(state.waterHistory);
+  // Estadísticas solo con los días que tienen registro (más hoy).
+  const allMl = (state.waterHistory || []).map((d) => d.ml).filter((ml, i, arr) => ml > 0 || i === arr.length - 1);
+  const avgMl = allMl.length ? Math.round(allMl.reduce((sum, v) => sum + v, 0) / allMl.length) : 0;
+  const minMl = allMl.length ? Math.min(...allMl) : 0;
+  const maxMl = allMl.length ? Math.max(...allMl) : 0;
 
   const { msg } = waterMood(waterPct);
 

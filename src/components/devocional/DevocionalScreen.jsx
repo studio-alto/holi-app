@@ -3,6 +3,40 @@ import { BackIcon } from '../icons/Icons';
 import { useFraseActual, findFrase, momentOfFrase } from '../../utils/devocional';
 import { useDevocionalActions } from '../../state/useDevocionalActions';
 import { shareFrase } from '../../utils/shareFrase';
+import { snapshotToday } from '../../utils/history';
+
+// Resumen del día que acompaña la frase de la noche.
+function ResumenDelDia({ state }) {
+  const s = snapshotToday(state);
+  const items = [
+    { label: 'Agua', value: `${s.water} / ${s.waterGoal} ml`, ok: s.water >= s.waterGoal },
+    s.medsTotal > 0 && { label: 'Medicamentos', value: `${s.medsTaken} de ${s.medsTotal}`, ok: s.medsTaken === s.medsTotal },
+    { label: 'Piel', value: [s.skinAm && 'mañana', s.skinPm && 'noche'].filter(Boolean).join(' y ') || 'pendiente', ok: s.skinAm || s.skinPm },
+    { label: 'Ejercicio', value: s.exercise ? 'completado' : 'pendiente', ok: s.exercise },
+  ].filter(Boolean);
+  const okCount = items.filter((i) => i.ok).length;
+  const msg =
+    okCount === items.length
+      ? '¡Cumpliste todo hoy! Descansa orgullosa.'
+      : okCount > 0
+        ? `Lograste ${okCount} de ${items.length}. Cada paso cuenta.`
+        : 'Hoy fue un día para ir con calma. Mañana es otra oportunidad.';
+
+  return (
+    <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: '16px 18px' }}>
+      <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 0.5, color: 'var(--text-3)' }}>🌙 TU DÍA</div>
+      <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 17, color: 'var(--text)', marginTop: 4 }}>{msg}</div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 12 }}>
+        {items.map((i) => (
+          <div key={i.label} style={{ background: i.ok ? '#EAF6EE' : 'var(--surface2)', borderRadius: 12, padding: '9px 11px' }}>
+            <div style={{ fontSize: 11, color: 'var(--text-3)' }}>{i.ok ? '✓ ' : ''}{i.label}</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: i.ok ? '#3f6950' : 'var(--text)', marginTop: 2 }}>{i.value}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function HeartIcon({ size = 18, filled = false, color = 'currentColor' }) {
   return (
@@ -215,6 +249,7 @@ export default function DevocionalScreen({ state, update, addToast, onNavigate }
 
           {!openId && (
             <>
+              {actual.moment.key === 'noche' && <ResumenDelDia state={state} />}
               <button
                 onClick={() => markDevocionalRead(actual.readKey)}
                 disabled={isRead}

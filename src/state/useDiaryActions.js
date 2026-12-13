@@ -7,7 +7,7 @@ export function useDiaryActions(state, update, addToast) {
   const saveDiaryEntry = () => {
     if (!state.diary.text.trim()) return;
     update((prev) => {
-      const entry = { id: Date.now(), date: 'hoy', mood: prev.diary.mood || '😊', text: prev.diary.text.trim() };
+      const entry = { id: Date.now(), ts: Date.now(), mood: prev.diary.mood || '😊', text: prev.diary.text.trim() };
       return { diary: { mood: null, text: '', entries: [entry, ...prev.diary.entries] } };
     });
     playSound('success');

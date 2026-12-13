@@ -18,16 +18,79 @@ import { buildWeekDays, todayLabel } from '../../utils/date';
 import { getWeekStripCategory } from '../../utils/weekStripCategory';
 import { useMedsActions } from '../../state/useMedsActions';
 import { syncSubscription } from '../../utils/push';
-import { setSoundSettings, unlockAudioOnFirstTouch } from '../../utils/sound';
+import { setSoundSettings, unlockAudioOnFirstTouch, playSound } from '../../utils/sound';
+import { rolloverPatch, withRealStats, STREAK_MILESTONES, dateKey, dayCounts } from '../../utils/history';
+
+const VALID_SCREENS = new Set(['home', 'agua', 'meds', 'ejercicio', 'piel', 'progreso', 'settings', 'diario', 'devocional', 'notificaciones']);
 
 unlockAudioOnFirstTouch();
 
 const NO_WEEK_STRIP_SCREENS = new Set(['home', 'diario', 'devocional', 'progreso', 'notificaciones', 'settings']);
 
-export default function MainApp({ state, update, addToast, resetState }) {
-  const today = useMemo(() => new Date(), []);
+export default function MainApp({ state: rawState, update, addToast, resetState }) {
+  // Las pantallas reciben el estado con estadísticas reales (racha, semana,
+  // porcentajes) calculadas desde el historial diario.
+  const state = useMemo(() => withRealStats(rawState), [rawState]);
+
+  // Cambio de día: guarda el resumen de ayer y reinicia los contadores.
+  useEffect(() => {
+    const check = () => update((prev) => rolloverPatch(prev));
+    check();
+    const id = setInterval(check, 60 * 1000);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [update]);
+
+  // Abrir la pantalla correcta al tocar una notificación (?screen=agua, o
+  // mensaje del service worker si la app ya estaba abierta).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const fromUrl = params.get('screen');
+    if (fromUrl && VALID_SCREENS.has(fromUrl)) {
+      update({ screen: fromUrl });
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+    if (!('serviceWorker' in navigator)) return undefined;
+    const onMsg = (e) => {
+      if (e.data && e.data.type === 'navigate' && VALID_SCREENS.has(e.data.screen)) update({ screen: e.data.screen });
+    };
+    navigator.serviceWorker.addEventListener('message', onMsg);
+    return () => navigator.serviceWorker.removeEventListener('message', onMsg);
+  }, [update]);
+
+  // Celebrar la racha al llegar a 3, 7, 14, 30… días.
+  useEffect(() => {
+    const last = rawState.lastCelebratedStreak || 0;
+    if (state.streak < last) {
+      update({ lastCelebratedStreak: state.streak });
+    } else if (state.streak > last && STREAK_MILESTONES.includes(state.streak)) {
+      update({ lastCelebratedStreak: state.streak });
+      playSound('goal');
+      addToast(`🔥 ¡${state.streak} días seguidos cuidándote!`);
+    }
+  }, [state.streak, rawState.lastCelebratedStreak, update, addToast]);
+
+  // Se recalcula al cambiar de día (currentDay) para que la fecha no quede vieja.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const today = useMemo(() => new Date(), [rawState.currentDay]);
   const weekCategory = useMemo(() => getWeekStripCategory(state.screen), [state.screen]);
-  const weekDays = useMemo(() => buildWeekDays(today, weekCategory), [today, weekCategory]);
+  const history = rawState.history;
+  const screen = state.screen;
+  const weekDays = useMemo(() => {
+    const isDoneFor = (d) => {
+      const s = (history || {})[dateKey(d)];
+      if (!s) return false;
+      if (screen === 'agua') return s.water >= s.waterGoal;
+      if (screen === 'meds') return s.medsTotal > 0 && s.medsTaken === s.medsTotal;
+      if (screen === 'piel') return s.skinAm || s.skinPm;
+      if (screen === 'ejercicio') return s.exercise;
+      return dayCounts(s);
+    };
+    return buildWeekDays(today, weekCategory, isDoneFor);
+  }, [today, weekCategory, history, screen]);
   const label = useMemo(() => todayLabel(today), [today]);
   const meds = useMedsActions(state, update, addToast);
   // Mantiene el volumen y el interruptor de sonido al día para playSound().
@@ -42,6 +105,7 @@ export default function MainApp({ state, update, addToast, resetState }) {
     spf: state.skincare.spfReminderTime,
     water: state.waterReminderTime,
     exercise: state.exerciseReminderTime,
+    frase: [state.fraseMorningTime, state.fraseNightTime],
   });
   useEffect(() => {
     const t = setTimeout(() => {
@@ -75,7 +139,7 @@ export default function MainApp({ state, update, addToast, resetState }) {
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, background: '#91C2F4', color: '#FFFFFF', padding: '5px 10px', borderRadius: 30, fontSize: 12.5, fontWeight: 100 }}>
-              <FlameStreakIcon size={14} color="#FFFFFF" /> {state.streak} días
+              <FlameStreakIcon size={14} color="#FFFFFF" /> {state.streak} {state.streak === 1 ? 'día' : 'días'}
             </div>
             <button onClick={() => goTo('notificaciones')} aria-label="Notificaciones" style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--surface)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text-2)', opacity: 0.8, flexShrink: 0 }}>
               <BellIcon size={16} />

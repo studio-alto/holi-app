@@ -7,7 +7,9 @@ export function todayLabel(date = new Date()) {
   return `${DAY_LABELS[date.getDay()]} ${date.getDate()} ${MONTH_LABELS[date.getMonth()]}`;
 }
 
-export function buildWeekDays(date = new Date(), category) {
+// isDoneFor(date): si ese día pasado se cumplió el hábito de la pantalla
+// (viene del historial real; ver MainApp).
+export function buildWeekDays(date = new Date(), category, isDoneFor = () => false) {
   const startOfWeek = new Date(date);
   startOfWeek.setDate(date.getDate() - date.getDay());
 
@@ -17,16 +19,17 @@ export function buildWeekDays(date = new Date(), category) {
     const isToday = d.toDateString() === date.toDateString();
     const isPast = d < date && !isToday;
     const isFuture = d > date;
+    const done = isPast && isDoneFor(d);
 
     return {
       label: DAY_LABELS[d.getDay()],
       isToday,
-      isDone: isPast,
+      isDone: done,
       isFuture,
       icon: isToday ? category.icon : null,
       iconColor: category.color,
       cardBg: isToday ? '#FFFFFF' : 'transparent',
-      circleBg: isPast ? category.doneColor : isToday ? category.bg : 'var(--surface2)',
+      circleBg: done ? category.doneColor : isToday ? category.bg : 'var(--surface2)',
     };
   });
 }

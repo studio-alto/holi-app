@@ -9,15 +9,23 @@ const LEGAL_DEFS = [
 const DND_DAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 const NOTIF_CAT_DEFS = [
-  { key: 'meds', label: 'Medicamentos', sub: 'Alerta para tus medicamentos' },
-  { key: 'sun', label: 'Bloqueador solar', sub: 'Recordatorio para bloqueador' },
-  { key: 'water', label: 'Agua', sub: 'Recordatorio para beber agua' },
-  { key: 'exercise', label: 'Ejercicio', sub: 'Recordatorio para ejercicio' },
-  { key: 'diary', label: 'Frase del día', sub: 'Mañana 8:00 a.m. y noche 8:30 p.m.' },
+  { key: 'meds', label: 'Medicamentos', sub: 'A la hora de cada medicamento', times: () => [] },
+  { key: 'sun', label: 'Bloqueador solar', sub: 'Recordatorio para bloqueador', times: (s) => [{ field: 'spfReminderTime', label: 'Hora', value: s.skincare.spfReminderTime || '08:00' }] },
+  { key: 'water', label: 'Agua', sub: 'Recordatorio para beber agua', times: (s) => [{ field: 'waterReminderTime', label: 'Hora', value: s.waterReminderTime || '12:00' }] },
+  { key: 'exercise', label: 'Ejercicio', sub: 'Recordatorio para ejercicio', times: (s) => [{ field: 'exerciseReminderTime', label: 'Hora', value: s.exerciseReminderTime || '18:00' }] },
+  {
+    key: 'diary',
+    label: 'Frase del día',
+    sub: 'Tu frase de la mañana y de la noche',
+    times: (s) => [
+      { field: 'fraseMorningTime', label: '☀️ Mañana', value: s.fraseMorningTime || '08:00' },
+      { field: 'fraseNightTime', label: '🌙 Noche', value: s.fraseNightTime || '20:30' },
+    ],
+  },
 ];
 
-export function getNotifCats(notif) {
-  return NOTIF_CAT_DEFS.map((c) => ({ ...c, on: notif.cats[c.key], vib: notif.vib[c.key] }));
+export function getNotifCats(state) {
+  return NOTIF_CAT_DEFS.map((c) => ({ ...c, on: state.notif.cats[c.key], times: c.times(state) }));
 }
 
 // Personalizes the per-category reminder toggles using the answers given
@@ -116,8 +124,19 @@ export function exportStateAsCsv(state) {
   csv += csvRow(['Diario']);
   csv += csvRow(['Fecha', 'Estado de ánimo', 'Entrada']);
   state.diary.entries.forEach((e) => {
-    csv += csvRow([e.date, e.mood, e.text]);
+    csv += csvRow([e.ts ? new Date(e.ts).toLocaleDateString('es-ES') : e.date, e.mood, e.text]);
   });
+  csv += '\n';
+
+  csv += csvRow(['Historial diario']);
+  csv += csvRow(['Fecha', 'Agua (ml)', 'Meta agua (ml)', 'Medicamentos tomados', 'Medicamentos totales', 'Piel mañana', 'Piel noche', 'Ejercicio', 'Frase leída']);
+  Object.keys(state.history || {})
+    .sort()
+    .reverse()
+    .forEach((k) => {
+      const h = state.history[k];
+      csv += csvRow([k, h.water, h.waterGoal, h.medsTaken, h.medsTotal, h.skinAm ? 'Sí' : 'No', h.skinPm ? 'Sí' : 'No', h.exercise ? 'Sí' : 'No', h.frase ? 'Sí' : 'No']);
+    });
 
   return csv;
 }

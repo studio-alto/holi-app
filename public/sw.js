@@ -35,9 +35,15 @@ self.addEventListener('notificationclick', (event) => {
   const url = (event.notification.data && event.notification.data.url) || '/';
 
   event.waitUntil(
-    self.clients.matchAll({ type: 'window' }).then((windowClients) => {
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      // La app ya está abierta: la traemos al frente y le pedimos que vaya a
+      // la pantalla de la notificación (agua, medicamentos, frase…).
+      const screen = new URL(url, self.location.origin).searchParams.get('screen');
       for (const client of windowClients) {
-        if ('focus' in client) return client.focus();
+        if ('focus' in client) {
+          if (screen) client.postMessage({ type: 'navigate', screen });
+          return client.focus();
+        }
       }
       if (self.clients.openWindow) return self.clients.openWindow(url);
     })

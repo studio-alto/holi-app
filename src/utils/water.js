@@ -12,12 +12,10 @@ export function waterMood(pct) {
   return { mood: 'sad', msg: 'Recuerda hidratarte' };
 }
 
-const DAY_LABELS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-
-export function buildWaterHistory(historyMl, todayMl, goalMl) {
-  const allMl = [...historyMl, todayMl];
-  return allMl.map((ml, i) => ({
-    day: DAY_LABELS[i] ?? '',
-    pct: Math.max(4, Math.min(100, Math.round((ml / goalMl) * 100))),
+// waterHistory: últimos 7 días reales [{ day, ml, goal }] (ver utils/history.js).
+export function buildWaterHistory(waterHistory) {
+  return (waterHistory || []).map((d) => ({
+    day: d.day,
+    pct: Math.max(4, Math.min(100, Math.round((d.ml / (d.goal || 2000)) * 100))),
   }));
 }

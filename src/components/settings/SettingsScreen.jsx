@@ -4,7 +4,6 @@ import {
   UserIcon,
   BellIcon,
   SoundIcon,
-  VibrateIcon,
   GearIcon,
   SupportIcon,
   InfoIcon,
@@ -15,6 +14,7 @@ import { computeAccountInfo, getDndDayChips, getLegalItems, getNotifCats, export
 import { downloadTextFile } from '../../utils/download';
 import { subscribeToPush, syncSubscription } from '../../utils/push';
 import { playSound } from '../../utils/sound';
+import { printReport } from '../../utils/report';
 
 function AccordionButton({ icon, label, extra, open, onClick }) {
   return (
@@ -70,7 +70,7 @@ function SubAccordionRow({ label, badge, open, onToggle, children }) {
 export default function SettingsScreen({ state, update, addToast, onNavigate, resetState }) {
   const account = computeAccountInfo(state);
   const dndDayChips = getDndDayChips(state.notif.dndDays);
-  const notifCats = getNotifCats(state.notif);
+  const notifCats = getNotifCats(state);
   const legalItems = getLegalItems(state.legalOpen);
 
   const toggleSec = (key) => update((prev) => ({ settingsOpen: { ...prev.settingsOpen, [key]: !prev.settingsOpen[key] } }));
@@ -97,7 +97,12 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
     if (turningOn && state.notif.master) syncSubscription(state);
   };
 
-  const toggleVib = (key) => update((prev) => ({ notif: { ...prev.notif, vib: { ...prev.notif.vib, [key]: !prev.notif.vib[key] } } }));
+  // Horas de recordatorio editables (agua, bloqueador, ejercicio, frase).
+  const setReminderTime = (field, value) => {
+    if (field === 'spfReminderTime') update((prev) => ({ skincare: { ...prev.skincare, spfReminderTime: value } }));
+    else update({ [field]: value });
+  };
+
   const setSoundVolume = (e) => update({ soundVolume: Number(e.target.value) });
   const soundOn = state.soundOn !== false;
   const toggleSound = (on) => {
@@ -240,30 +245,31 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
           {notifCats.map((c) => (
             <div
               key={c.key}
-              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderRadius: 12, padding: '8px 10px', background: c.on ? 'rgba(200,236,251,0.4)' : 'transparent' }}
+              style={{ borderRadius: 12, padding: '8px 10px', background: c.on ? 'rgba(200,236,251,0.4)' : 'transparent' }}
             >
-              <div>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text)' }}>{c.label}</div>
-                <div style={{ fontSize: 11.5, color: 'var(--text-3)' }}>{c.sub}</div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                <div>
+                  <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text)' }}>{c.label}</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-3)' }}>{c.sub}</div>
+                </div>
+                <Switch checked={!!c.on} onChange={() => toggleCat(c.key)} ariaLabel={`Recordatorio: ${c.label}`} />
               </div>
-              <div style={{ display: 'flex', gap: 6, flex: 'none' }}>
-                <button
-                  aria-label={`Sonido: ${c.label}`}
-                  aria-pressed={c.on}
-                  onClick={() => toggleCat(c.key)}
-                  style={{ width: 32, height: 32, borderRadius: '50%', border: 'none', background: c.on ? 'rgba(145,194,244,0.18)' : 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-                >
-                  <SoundIcon size={15} color={c.on ? '#91C2F4' : 'var(--text-3)'} />
-                </button>
-                <button
-                  aria-label={`Vibración: ${c.label}`}
-                  aria-pressed={c.vib}
-                  onClick={() => toggleVib(c.key)}
-                  style={{ width: 32, height: 32, borderRadius: '50%', border: 'none', background: c.vib ? 'rgba(145,194,244,0.18)' : 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-                >
-                  <VibrateIcon size={15} color={c.vib ? '#91C2F4' : 'var(--text-3)'} />
-                </button>
-              </div>
+              {c.on && c.times.length > 0 && (
+                <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                  {c.times.map((t) => (
+                    <label key={t.field} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-2)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 999, padding: '4px 6px 4px 12px' }}>
+                      {t.label}
+                      <input
+                        type="time"
+                        aria-label={`${c.label}: ${t.label}`}
+                        value={t.value}
+                        onChange={(e) => e.target.value && setReminderTime(t.field, e.target.value)}
+                        style={{ border: 'none', background: 'transparent', fontSize: 13, fontWeight: 600, color: 'var(--text)', padding: 2 }}
+                      />
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
         </Panel>
@@ -315,7 +321,7 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
         <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, overflow: 'hidden' }}>
           <SubAccordionRow label="Exportar datos" open={gs.export} onToggle={() => toggleSub('export')}>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={() => addToast('Generando PDF…')} style={{ flex: 1, padding: 10, background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 999, fontSize: 12.5, fontWeight: 500, cursor: 'pointer' }}>
+              <button onClick={() => printReport(state)} style={{ flex: 1, padding: 10, background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 999, fontSize: 12.5, fontWeight: 500, cursor: 'pointer' }}>
                 Descargar PDF
               </button>
               <button onClick={exportCsv} style={{ flex: 1, padding: 10, background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 999, fontSize: 12.5, fontWeight: 500, cursor: 'pointer' }}>

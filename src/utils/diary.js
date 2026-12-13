@@ -16,6 +16,20 @@ const MOOD_COLOR_MAP = {
 
 const MOOD_KEY_BY_EMOJI = Object.fromEntries(MOODS.map((m) => [m.emoji, m.key]));
 
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+// "hoy", "ayer", "hace 3 días" o la fecha, según cuándo se escribió.
+export function entryDateLabel(e, now = new Date()) {
+  if (!e.ts) return e.date || '';
+  const d = new Date(e.ts);
+  const startOf = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((startOf(now) - startOf(d)) / 86400000);
+  if (diff <= 0) return 'hoy';
+  if (diff === 1) return 'ayer';
+  if (diff < 7) return `hace ${diff} días`;
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+
 export function computeDiaryDerived(state) {
   const moods = MOODS.map((m) => {
     const selected = state.diary.mood === m.emoji;
@@ -31,7 +45,7 @@ export function computeDiaryDerived(state) {
     };
   });
 
-  const entries = state.diary.entries.map((e) => ({ ...e, moodKey: MOOD_KEY_BY_EMOJI[e.mood] || 'neutral' }));
+  const entries = state.diary.entries.map((e) => ({ ...e, date: entryDateLabel(e), moodKey: MOOD_KEY_BY_EMOJI[e.mood] || 'neutral' }));
 
   return { moods, entries };
 }

@@ -16,6 +16,9 @@ const REMINDER_COPY = {
       : { title: '☀️ Tu frase de hoy', body: 'Empieza el día con una intención bonita. Ábrela en Holí.' },
 };
 
+// Pantalla de la app que abre cada tipo de notificación.
+const SCREEN_FOR_TYPE = { med: 'meds', sun: 'piel', water: 'agua', exercise: 'ejercicio', frase: 'devocional' };
+
 function corsHeaders() {
   return {
     'Access-Control-Allow-Origin': '*',
@@ -61,7 +64,7 @@ async function sendPush(env, subscription, item) {
     privateJWK: JSON.parse(env.VAPID_PRIVATE_KEY),
     subscription,
     message: {
-      payload: { ...copy, url: '/' },
+      payload: { ...copy, url: `/?screen=${SCREEN_FOR_TYPE[item.type] || 'home'}` },
       adminContact: ADMIN_CONTACT,
       options: { ttl: 3600, urgency: 'high' },
     },

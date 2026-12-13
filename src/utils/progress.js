@@ -9,7 +9,7 @@ const MILESTONE_DEFS = [
 ];
 
 export function computeProgressDerived(state) {
-  const waterHistory = buildWaterHistory(state.waterHistoryMl, state.waterTodayMl, state.waterGoalMl);
+  const waterHistory = buildWaterHistory(state.waterHistory);
   const waterWeekPct = Math.round(waterHistory.reduce((a, d) => a + d.pct, 0) / waterHistory.length);
 
   const skinWeekPct = Math.round(

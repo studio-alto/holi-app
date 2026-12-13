@@ -87,3 +87,24 @@ button,input,select,textarea{font-family:inherit}
 .frase-reveal-late{animation:fraseReveal 0.9s ease 0.35s both}
 .frase-star{animation:twinkle 3.2s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.frase-reveal,.frase-reveal-late,.frase-star{animation:none}}
+
+/* Reporte en PDF (Configuración → General → Exportar datos → PDF) */
+#print-report{display:none}
+@media print{
+  body{background:#fff}
+  #root{display:none !important}
+  #print-report{display:block;font-family:'Poppins',sans-serif;color:#141414;padding:8mm;font-size:11pt}
+  #print-report .r-brand{font-family:'Playfair Display',serif;font-size:28pt;font-weight:600}
+  #print-report .r-name{font-size:13pt;font-weight:600;margin-top:4px}
+  #print-report .muted{color:#8A8F8C}
+  #print-report .r-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+  #print-report .r-kpis div{border:1px solid #E3E7E5;border-radius:10px;padding:10px}
+  #print-report .r-kpis b{display:block;font-size:16pt}
+  #print-report .r-kpis span{font-size:9pt;color:#8A8F8C}
+  #print-report h2{font-size:13pt;margin:18px 0 6px}
+  #print-report table{width:100%;border-collapse:collapse;font-size:10pt}
+  #print-report th,#print-report td{text-align:left;padding:5px 6px;border-bottom:1px solid #E3E7E5}
+  #print-report ul{padding-left:18px;margin:0}
+  #print-report li{margin:3px 0}
+  #print-report .r-foot{margin-top:20px;font-size:8.5pt}
+}
