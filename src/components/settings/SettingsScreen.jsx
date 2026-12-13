@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   BackIcon,
   SettingsIcon,
@@ -12,7 +13,7 @@ import {
 import Switch from '../shared/Switch';
 import { computeAccountInfo, getDndDayChips, getLegalItems, getNotifCats, exportStateAsCsv } from '../../utils/settings';
 import { downloadTextFile } from '../../utils/download';
-import { subscribeToPush, syncSubscription } from '../../utils/push';
+import { subscribeToPush, syncSubscription, pushPermissionState, sendTestPush } from '../../utils/push';
 import { playSound } from '../../utils/sound';
 import { printReport } from '../../utils/report';
 
@@ -84,6 +85,23 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
         if (!granted) addToast('Activa los permisos de notificación en tu navegador');
       });
     }
+  };
+
+  // Permiso real del iPhone/navegador (independiente del interruptor general).
+  const [permState, setPermState] = useState(pushPermissionState);
+  const [testing, setTesting] = useState(false);
+  const allowNotifications = async () => {
+    const ok = await subscribeToPush({ ...state, notif: { ...state.notif, master: true } });
+    if (ok && !state.notif.master) update((prev) => ({ notif: { ...prev.notif, master: true } }));
+    setPermState(pushPermissionState());
+    addToast(ok ? '✓ Notificaciones activadas en este dispositivo' : 'No se dio el permiso de notificaciones');
+  };
+  const runTest = async () => {
+    setTesting(true);
+    const res = await sendTestPush({ ...state, notif: { ...state.notif, master: true } });
+    setPermState(pushPermissionState());
+    setTesting(false);
+    addToast(res.message);
   };
 
   const toggleDnd = () => update((prev) => ({ notif: { ...prev.notif, dnd: !prev.notif.dnd } }));
@@ -211,6 +229,24 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
               <div style={{ fontSize: 12, color: 'var(--text-3)' }}>Interruptor general</div>
             </div>
             <Switch checked={state.notif.master} onChange={toggleMaster} ariaLabel="Activar notificaciones" />
+          </div>
+          <div style={{ background: permState === 'granted' ? '#EAF6EE' : '#FFF6E8', border: `1px solid ${permState === 'granted' ? '#CBE7D4' : '#F3DDB5'}`, borderRadius: 14, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ fontSize: 12.5, lineHeight: 1.5, color: permState === 'granted' ? '#3f6950' : '#7a6120' }}>
+              {permState === 'granted' && '✓ Este dispositivo puede recibir notificaciones.'}
+              {permState === 'default' && 'Falta dar permiso para que Holí te envíe notificaciones en este dispositivo.'}
+              {permState === 'denied' && 'Las notificaciones están bloqueadas. Actívalas en Ajustes del iPhone → Notificaciones → Holí.'}
+              {permState === 'unsupported' && 'Para recibir notificaciones en iPhone, agrega Holí a tu pantalla de inicio y ábrela desde ese ícono.'}
+            </div>
+            {permState === 'default' && (
+              <button onClick={allowNotifications} style={{ padding: 10, background: '#141414', color: '#fff', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+                Permitir notificaciones
+              </button>
+            )}
+            {permState === 'granted' && (
+              <button onClick={runTest} disabled={testing} style={{ padding: 10, background: '#fff', color: '#141414', border: '1px solid var(--border)', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: testing ? 'default' : 'pointer' }}>
+                {testing ? 'Enviando…' : 'Enviar notificación de prueba'}
+              </button>
+            )}
           </div>
           <Divider />
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

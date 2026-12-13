@@ -10,6 +10,7 @@ const REMINDER_COPY = {
   sun: () => ({ title: '☀️ ¡Bloqueador solar!', body: 'No olvides tu SPF antes de salir.' }),
   water: () => ({ title: '💧 ¡Hora de hidratarte!', body: 'Un vaso de agua ahora te hace bien.' }),
   exercise: () => ({ title: '💪 ¡Hora de tu rutina!', body: 'No pierdas tu racha, cada set cuenta.' }),
+  test: () => ({ title: '✨ ¡Notificaciones activadas!', body: 'Así te llegarán tus recordatorios de Holí.' }),
   frase: (item) =>
     item.label === 'noche'
       ? { title: '🌙 Tu frase de esta noche', body: 'Un momento de calma antes de dormir. Ábrela en Holí.' }
@@ -112,6 +113,25 @@ async function processEntry(env, storageKey) {
   }
 }
 
+async function handleTest(request, env) {
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ ok: false, error: 'invalid JSON' }, 400);
+  }
+  const { subscription } = payload || {};
+  if (!subscription || !subscription.endpoint) return json({ ok: false, error: 'missing subscription' }, 400);
+  if (!env.VAPID_PRIVATE_KEY) return json({ ok: false, error: 'missing VAPID_PRIVATE_KEY' }, 500);
+  try {
+    const res = await sendPush(env, subscription, { type: 'test', label: 'test' });
+    const text = res.ok ? '' : await res.text();
+    return json({ ok: res.ok, status: res.status, detail: text.slice(0, 300) }, res.ok ? 200 : 502);
+  } catch (err) {
+    return json({ ok: false, error: String(err && err.message ? err.message : err) }, 500);
+  }
+}
+
 async function handleSubscribe(request, env) {
   let payload;
   try {
@@ -152,6 +172,11 @@ export default {
 
     if (url.pathname === '/api/subscribe' && request.method === 'POST') {
       return handleSubscribe(request, env);
+    }
+
+    // Envía una notificación de prueba al instante a este dispositivo.
+    if (url.pathname === '/api/test' && request.method === 'POST') {
+      return handleTest(request, env);
     }
 
     return json({ error: 'not found' }, 404);
