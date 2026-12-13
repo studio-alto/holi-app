@@ -84,9 +84,18 @@ async function processEntry(env, storageKey) {
   let changed = false;
   let expired = false;
 
+  // Margen de 15 minutos: si el cron de Cloudflare se salta un minuto, o la
+  // hora se programó justo antes, el recordatorio igual sale (una vez al día).
+  const toMin = (t) => {
+    const [h, m] = String(t || '').split(':').map(Number);
+    return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : NaN;
+  };
+  const nowMin = toMin(hm);
+
   for (const item of entry.schedule || []) {
-    if (item.time !== hm) continue;
-    const sentKey = `${item.type}:${item.label}`;
+    const diff = nowMin - toMin(item.time);
+    if (!(diff >= 0 && diff <= 15)) continue;
+    const sentKey = `${item.type}:${item.label}:${item.time}`;
     if (entry.lastSent[sentKey] === date) continue;
 
     try {
@@ -159,7 +168,7 @@ async function handleSubscribe(request, env) {
     })
   );
 
-  return json({ ok: true });
+  return json({ ok: true, count: (schedule || []).length, tz: tz || 'UTC' });
 }
 
 export default {

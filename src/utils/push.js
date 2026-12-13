@@ -68,7 +68,7 @@ export async function syncSubscription(state) {
   if (!sub) return;
 
   try {
-    await fetch(`${WORKER_URL}/api/subscribe`, {
+    const res = await fetch(`${WORKER_URL}/api/subscribe`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -77,9 +77,20 @@ export async function syncSubscription(state) {
         tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
       }),
     });
+    const data = await res.json().catch(() => ({}));
+    if (data.ok) {
+      const info = { at: Date.now(), count: data.count ?? 0 };
+      try { localStorage.setItem('holi_push_sync', JSON.stringify(info)); } catch { /* sin espacio */ }
+      window.dispatchEvent(new CustomEvent('holi-push-sync', { detail: info }));
+    }
   } catch {
     // Offline or Worker unreachable — best-effort, will retry on next sync
   }
+}
+
+// Última vez que el servidor confirmó los recordatorios de este dispositivo.
+export function lastPushSync() {
+  try { return JSON.parse(localStorage.getItem('holi_push_sync')) || null; } catch { return null; }
 }
 
 // Estado del permiso en este dispositivo: 'unsupported' | 'default' | 'granted' | 'denied'.

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BackIcon,
   SettingsIcon,
@@ -13,7 +13,7 @@ import {
 import Switch from '../shared/Switch';
 import { computeAccountInfo, getDndDayChips, getLegalItems, getNotifCats, exportStateAsCsv } from '../../utils/settings';
 import { downloadTextFile } from '../../utils/download';
-import { subscribeToPush, syncSubscription, pushPermissionState, sendTestPush } from '../../utils/push';
+import { subscribeToPush, syncSubscription, pushPermissionState, sendTestPush, lastPushSync } from '../../utils/push';
 import { playSound } from '../../utils/sound';
 import { printReport } from '../../utils/report';
 
@@ -90,6 +90,14 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
   // Permiso real del iPhone/navegador (independiente del interruptor general).
   const [permState, setPermState] = useState(pushPermissionState);
   const [testing, setTesting] = useState(false);
+  const [syncInfo, setSyncInfo] = useState(lastPushSync);
+  useEffect(() => {
+    const onSync = (e) => setSyncInfo(e.detail);
+    window.addEventListener('holi-push-sync', onSync);
+    if (pushPermissionState() === 'granted') syncSubscription(state);
+    return () => window.removeEventListener('holi-push-sync', onSync);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const allowNotifications = async () => {
     const ok = await subscribeToPush({ ...state, notif: { ...state.notif, master: true } });
     if (ok && !state.notif.master) update((prev) => ({ notif: { ...prev.notif, master: true } }));
@@ -232,7 +240,15 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
           </div>
           <div style={{ background: permState === 'granted' ? '#EAF6EE' : '#FFF6E8', border: `1px solid ${permState === 'granted' ? '#CBE7D4' : '#F3DDB5'}`, borderRadius: 14, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ fontSize: 12.5, lineHeight: 1.5, color: permState === 'granted' ? '#3f6950' : '#7a6120' }}>
-              {permState === 'granted' && '✓ Este dispositivo puede recibir notificaciones.'}
+              {permState === 'granted' && '✓ Este dispositivo puede recibir notificaciones, aunque Holí esté cerrada.'}
+              {permState === 'granted' && syncInfo && (
+                <div style={{ marginTop: 4 }}>
+                  {state.notif.master
+                    ? `${syncInfo.count} ${syncInfo.count === 1 ? 'recordatorio programado' : 'recordatorios programados'} en el servidor`
+                    : 'Interruptor general apagado: no se enviarán recordatorios'}
+                  {' · '}actualizado {new Date(syncInfo.at).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}
+                </div>
+              )}
               {permState === 'default' && 'Falta dar permiso para que Holí te envíe notificaciones en este dispositivo.'}
               {permState === 'denied' && 'Las notificaciones están bloqueadas. Actívalas en Ajustes del iPhone → Notificaciones → Holí.'}
               {permState === 'unsupported' && 'Para recibir notificaciones en iPhone, agrega Holí a tu pantalla de inicio y ábrela desde ese ícono.'}
