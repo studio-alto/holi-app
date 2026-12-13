@@ -12,22 +12,27 @@ let settings = { on: true, volume: 50 };
 
 export function setSoundSettings({ on, volume }) {
   settings = { on: on !== false, volume: typeof volume === 'number' ? volume : 50 };
-  setPlaybackSession();
 }
 
 // iPhone: por defecto el audio web se silencia con el interruptor de
 // silencio. Con la sesión de audio en modo "playback" (Safari 17+) Holí
-// suena igual, como un video. Si no hay sonidos activados, se deja en "auto"
-// para no interrumpir la música de la persona.
-function setPlaybackSession() {
+// suena igual, como un video. Pero ese modo pausa otros videos o música, así
+// que solo se activa en el momento de sonar y se suelta unos segundos después.
+let releaseTimer;
+function setSession(type) {
   try {
-    if (typeof navigator !== 'undefined' && navigator.audioSession) {
-      const want = settings.on ? 'playback' : 'auto';
-      if (navigator.audioSession.type !== want) navigator.audioSession.type = want;
+    if (typeof navigator !== 'undefined' && navigator.audioSession && navigator.audioSession.type !== type) {
+      navigator.audioSession.type = type;
     }
   } catch {
     /* navegador sin soporte */
   }
+}
+function claimAudioForSound(ms = 2500) {
+  setSession('playback');
+  playSilentHtmlAudio();
+  clearTimeout(releaseTimer);
+  releaseTimer = setTimeout(() => setSession('auto'), ms);
 }
 
 // Respaldo para iOS más antiguos: reproducir un <audio> mudo una vez cambia
@@ -73,11 +78,11 @@ export function unlockAudioOnFirstTouch() {
   if (typeof window === 'undefined') return;
   // No solo el primer toque: iOS vuelve a bloquear el audio cada vez que la
   // app sale a segundo plano, así que lo reactivamos en cualquier toque.
+  // Solo despierta el Web Audio (modo mezclable): no toma el audio del
+  // iPhone, así que no pausa videos ni música al abrir o tocar la app.
   const unlock = () => {
     if (!settings.on) return;
-    setPlaybackSession();
     if (audioCtx && audioCtx.state === 'running') return;
-    playSilentHtmlAudio();
     const ctx = getCtx();
     if (!ctx) return;
     const buf = ctx.createBuffer(1, 1, 22050);
@@ -158,6 +163,7 @@ export function playSound(kind = 'success', opts = {}) {
   const pattern = PATTERNS[kind] || PATTERNS.success;
 
   try {
+    claimAudioForSound();
     const ctx = getCtx();
     if (!ctx) return;
     const night = opts.night ?? isNight();
