@@ -10,6 +10,7 @@ const REMINDER_COPY = {
   sun: () => ({ title: '☀️ ¡Bloqueador solar!', body: 'No olvides tu SPF antes de salir.' }),
   water: () => ({ title: '💧 ¡Hora de hidratarte!', body: 'Un vaso de agua ahora te hace bien.' }),
   exercise: () => ({ title: '💪 ¡Hora de tu rutina!', body: 'No pierdas tu racha, cada set cuenta.' }),
+  weekly: () => ({ title: '📊 Tu semana en Holí', body: 'Mira cuántos días te cuidaste esta semana.' }),
   test: () => ({ title: '✨ ¡Notificaciones activadas!', body: 'Así te llegarán tus recordatorios de Holí.' }),
   frase: (item) =>
     item.label === 'noche'
@@ -18,7 +19,7 @@ const REMINDER_COPY = {
 };
 
 // Pantalla de la app que abre cada tipo de notificación.
-const SCREEN_FOR_TYPE = { med: 'meds', sun: 'piel', water: 'agua', exercise: 'ejercicio', frase: 'devocional' };
+const SCREEN_FOR_TYPE = { med: 'meds', sun: 'piel', water: 'agua', exercise: 'ejercicio', frase: 'devocional', weekly: 'semana' };
 
 function corsHeaders() {
   return {
@@ -92,7 +93,10 @@ async function processEntry(env, storageKey) {
   };
   const nowMin = toMin(hm);
 
+  const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+
   for (const item of entry.schedule || []) {
+    if (typeof item.day === 'number' && item.day !== weekday) continue;
     const diff = nowMin - toMin(item.time);
     if (!(diff >= 0 && diff <= 15)) continue;
     const sentKey = `${item.type}:${item.label}:${item.time}`;

@@ -9,6 +9,7 @@ import MedsScreen from '../meds/MedsScreen';
 import MedFormModal from '../meds/MedFormModal';
 import EjercicioScreen from '../exercise/EjercicioScreen';
 import PielScreen from '../skin/PielScreen';
+import SemanaScreen from '../progress/SemanaScreen';
 import ProgresoScreen from '../progress/ProgresoScreen';
 import SettingsScreen from '../settings/SettingsScreen';
 import DiarioScreen from '../diary/DiarioScreen';
@@ -21,11 +22,11 @@ import { syncSubscription } from '../../utils/push';
 import { setSoundSettings, unlockAudioOnFirstTouch, playSound } from '../../utils/sound';
 import { rolloverPatch, withRealStats, STREAK_MILESTONES, dateKey, dayCounts } from '../../utils/history';
 
-const VALID_SCREENS = new Set(['home', 'agua', 'meds', 'ejercicio', 'piel', 'progreso', 'settings', 'diario', 'devocional', 'notificaciones']);
+const VALID_SCREENS = new Set(['home', 'agua', 'meds', 'ejercicio', 'piel', 'progreso', 'settings', 'diario', 'devocional', 'notificaciones', 'semana']);
 
 unlockAudioOnFirstTouch();
 
-const NO_WEEK_STRIP_SCREENS = new Set(['home', 'diario', 'devocional', 'progreso', 'notificaciones', 'settings']);
+const NO_WEEK_STRIP_SCREENS = new Set(['home', 'diario', 'devocional', 'progreso', 'notificaciones', 'settings', 'semana']);
 
 export default function MainApp({ state: rawState, update, addToast, resetState }) {
   // Las pantallas reciben el estado con estadísticas reales (racha, semana,
@@ -106,6 +107,7 @@ export default function MainApp({ state: rawState, update, addToast, resetState 
     water: state.waterReminderTime,
     exercise: state.exerciseReminderTime,
     frase: [state.fraseMorningTime, state.fraseNightTime],
+    weekly: state.weeklyTime,
   });
   useEffect(() => {
     const t = setTimeout(() => {
@@ -179,6 +181,8 @@ export default function MainApp({ state: rawState, update, addToast, resetState 
           <DiarioScreen state={state} update={update} addToast={addToast} onNavigate={goTo} />
         ) : state.screen === 'devocional' ? (
           <DevocionalScreen state={state} update={update} addToast={addToast} onNavigate={goTo} />
+        ) : state.screen === 'semana' ? (
+          <SemanaScreen state={state} onNavigate={goTo} />
         ) : state.screen === 'notificaciones' ? (
           <NotificacionesScreen state={state} onNavigate={goTo} />
         ) : (

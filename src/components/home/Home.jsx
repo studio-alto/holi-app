@@ -10,11 +10,15 @@ export default function Home({ state, onNavigate }) {
   const { exDoneCount, exTotalCount } = computeExerciseDerived(state);
   const { homeSkinNextText } = computeSkinDerived(state);
   const { frase, moment, readKey } = useFraseActual();
+  const firstName = (state.obName || '').trim().split(/\s+/)[0];
+  const h = new Date().getHours();
+  const saludo = h >= 5 && h < 12 ? 'Buenos días' : h >= 12 && h < 19 ? 'Buenas tardes' : 'Buenas noches';
+  const greeting = firstName ? `${saludo}, ${firstName}` : saludo;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-        Hola, hoy es un buen día
+        {greeting}
         <SparkleIcon />
       </div>
 

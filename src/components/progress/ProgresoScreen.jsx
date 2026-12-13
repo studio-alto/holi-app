@@ -1,6 +1,7 @@
 import { BackIcon, BarChartIcon, DropIcon, PillIcon, SkinIcon, ExerciseIcon, FlameStreakIcon, CrownIcon, StarIcon } from '../icons/Icons';
 import RingProgress from '../shared/RingProgress';
 import { computeProgressDerived } from '../../utils/progress';
+import { computeWeekly } from '../../utils/weekly';
 
 const STAT_ICONS = { agua: DropIcon, meds: PillIcon, piel: SkinIcon, ejercicio: ExerciseIcon };
 const MILESTONE_ICONS = { week: SkinIcon, flame: FlameStreakIcon, crown: CrownIcon, star: StarIcon };
@@ -28,6 +29,7 @@ function StatCard({ stat }) {
 
 export default function ProgresoScreen({ state, onNavigate }) {
   const { leftStats, rightStats, streakRingPct, milestones } = computeProgressDerived(state);
+  const activeDays = computeWeekly(state).cur.activeDays;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -44,6 +46,17 @@ export default function ProgresoScreen({ state, onNavigate }) {
           <BarChartIcon />
         </div>
       </div>
+
+      <button
+        onClick={() => onNavigate('semana')}
+        style={{ textAlign: 'left', border: 'none', borderRadius: 18, padding: '14px 16px', cursor: 'pointer', background: 'linear-gradient(140deg,#91C2F4 0%,#3788D3 100%)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, boxShadow: '0 6px 18px rgba(55,136,211,0.25)' }}
+      >
+        <span>
+          <span style={{ display: 'block', fontSize: 14.5, fontWeight: 700 }}>📊 Tu semana</span>
+          <span style={{ display: 'block', fontSize: 12, opacity: 0.9, marginTop: 2 }}>{activeDays} de 7 días cuidándote · ver resumen</span>
+        </span>
+        <span style={{ fontSize: 20, opacity: 0.9 }}>›</span>
+      </button>
 
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>

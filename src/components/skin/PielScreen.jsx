@@ -162,6 +162,12 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
         <div style={{ height: '100%', width: `${skinPct}%`, background: '#E9AF6E' }} />
       </div>
 
+      {skinSteps.length === 0 && (
+        <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 16, padding: '16px 14px', fontSize: 12.5, color: 'var(--text-3)', lineHeight: 1.5, textAlign: 'center' }}>
+          Tu rutina de {period === 'pm' ? 'noche' : 'mañana'} está vacía. Escribe abajo tu primer paso, por ejemplo “Limpiador” o “Hidratante”.
+        </div>
+      )}
+
       {skinSteps.map((s) => (
         <div key={s.id} style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 16, padding: '13px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
           <button

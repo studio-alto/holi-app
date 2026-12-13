@@ -52,6 +52,10 @@ export function buildReminderSchedule(state) {
     schedule.push({ type: 'frase', time: state.fraseMorningTime || '08:00', label: 'manana' });
     schedule.push({ type: 'frase', time: state.fraseNightTime || '20:30', label: 'noche' });
   }
+  if (state.notif.cats.weekly) {
+    // day: 0 = domingo (el worker lo revisa en la zona horaria del celular).
+    schedule.push({ type: 'weekly', time: state.weeklyTime || '19:00', label: 'semana', day: 0 });
+  }
   if (state.notif.cats.exercise) {
     schedule.push({ type: 'exercise', time: state.exerciseReminderTime || '18:00', label: 'Ejercicio' });
   }

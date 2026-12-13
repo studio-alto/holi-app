@@ -40,19 +40,18 @@ export default function MedsScreen({ state, update, addToast, onNavigate }) {
           >
             <BackIcon />
           </button>
-          <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>
             Medicamentos
-            <PillIcon size={20} color="var(--violet)" strokeWidth={1.8} />
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 8, flex: 'none' }}>
-          <button
+        <div style={{ display: 'flex', gap: 8, flex: 'none', marginLeft: 8 }}>
+          {state.meds.length > 0 && <button
             aria-label="Editar lista"
             onClick={toggleMedEdit}
             style={{ width: 66, height: 38, borderRadius: 999, background: 'var(--surface2)', color: 'var(--text-2)', border: '1px solid var(--border)', fontSize: 10.5, fontWeight: 600, cursor: 'pointer' }}
           >
             {state.medEditMode ? 'Listo' : 'Editar'}
-          </button>
+          </button>}
           <button
             aria-label="Agregar medicamento"
             onClick={openAddMed}
@@ -82,7 +81,7 @@ export default function MedsScreen({ state, update, addToast, onNavigate }) {
         </div>
       )}
 
-      <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: 16 }}>
+      {state.meds.length > 0 && <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: 'var(--text-2)' }}>
           <span>Cumplimiento semanal</span>
           <b style={{ color: 'var(--violet-text)' }}>{state.medWeekPct}%</b>
@@ -99,7 +98,7 @@ export default function MedsScreen({ state, update, addToast, onNavigate }) {
             }}
           />
         </div>
-      </div>
+      </div>}
 
       {state.meds.map((m) => (
         <div key={m.id} style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: '14px 16px', display: 'flex', gap: 12, alignItems: 'center', position: 'relative', overflow: 'hidden' }}>
@@ -132,8 +131,15 @@ export default function MedsScreen({ state, update, addToast, onNavigate }) {
       ))}
 
       {state.meds.length === 0 && (
-        <div style={{ fontSize: 12.5, color: 'var(--text-3)', textAlign: 'center', padding: '8px 0' }}>
-          Agrega un medicamento para programar su recordatorio.
+        <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: '22px 18px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+          <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#DED2EE', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <PillIcon size={24} color="#5B3E82" strokeWidth={1.8} />
+          </div>
+          <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--text)' }}>Aún no tienes medicamentos</div>
+          <div style={{ fontSize: 12.5, color: 'var(--text-3)', lineHeight: 1.5 }}>Agrégalos con su hora y Holí te avisará con una notificación.</div>
+          <button onClick={openAddMed} style={{ marginTop: 4, padding: '11px 22px', background: '#5B3E82', color: '#fff', border: 'none', borderRadius: 999, fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }}>
+            + Agregar medicamento
+          </button>
         </div>
       )}
     </div>

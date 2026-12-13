@@ -22,6 +22,7 @@ const NOTIF_CAT_DEFS = [
       { field: 'fraseNightTime', label: '🌙 Noche', value: s.fraseNightTime || '20:30' },
     ],
   },
+  { key: 'weekly', label: 'Resumen semanal', sub: 'Los domingos, cómo te fue en la semana', times: (s) => [{ field: 'weeklyTime', label: 'Domingo', value: s.weeklyTime || '19:00' }] },
 ];
 
 export function getNotifCats(state) {
@@ -38,6 +39,7 @@ export function personalizeNotifCats(state) {
     water: false,
     exercise: !!(state.obExOn && state.obExReminders),
     diary: true,
+    weekly: true,
   };
 }
 

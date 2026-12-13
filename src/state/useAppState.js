@@ -114,7 +114,9 @@ export const defaultState = {
   soundVolume: 50,
   soundOn: true,
   settingsOpen: { cuenta: false, notif: false, sonido: false, general: false, soporte: false, acerca: false },
-  generalSubOpen: { export: false, delete: false },
+  generalSubOpen: { backup: false, export: false, delete: false },
+  lastBackupAt: null,
+  weeklyTime: '19:00',
   notif: {
     master: true,
     dnd: true,
@@ -122,7 +124,7 @@ export const defaultState = {
     dndTo: '08:00',
     dndDays: { L: true, M: true, X: true, J: true, V: true, S: true, D: true },
     // Personalized from onboarding answers once onboarding completes (see personalizeNotifCats)
-    cats: { meds: true, sun: true, water: false, exercise: true, diary: false },
+    cats: { meds: true, sun: true, water: false, exercise: true, diary: false, weekly: true },
     vib: { meds: false, sun: false, water: false, exercise: false, diary: false },
   },
 

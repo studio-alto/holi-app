@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   BackIcon,
   SettingsIcon,
@@ -11,12 +11,13 @@ import {
   ChevronDownIcon,
 } from '../icons/Icons';
 import Switch from '../shared/Switch';
-import { computeAccountInfo, getDndDayChips, getLegalItems, getNotifCats, exportStateAsCsv } from '../../utils/settings';
+import { getDndDayChips, getLegalItems, getNotifCats, exportStateAsCsv } from '../../utils/settings';
 import { downloadTextFile } from '../../utils/download';
 import { BUILD_ID, hasNewerBuild } from '../../utils/swUpdate';
 import { subscribeToPush, syncSubscription, pushPermissionState, sendTestPush, lastPushSync } from '../../utils/push';
 import { playSound } from '../../utils/sound';
 import { printReport } from '../../utils/report';
+import { saveBackup, readBackupFile, restoreBackup } from '../../utils/backup';
 
 function AccordionButton({ icon, label, extra, open, onClick }) {
   return (
@@ -70,7 +71,6 @@ function SubAccordionRow({ label, badge, open, onToggle, children }) {
 }
 
 export default function SettingsScreen({ state, update, addToast, onNavigate, resetState }) {
-  const account = computeAccountInfo(state);
   const dndDayChips = getDndDayChips(state.notif.dndDays);
   const notifCats = getNotifCats(state);
   const legalItems = getLegalItems(state.legalOpen);
@@ -153,7 +153,33 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
     addToast('✓ Datos locales borrados');
   };
 
+  const [nameDraft, setNameDraft] = useState(state.obName || '');
+  const saveName = () => {
+    const name = nameDraft.trim();
+    if (!name) return;
+    update({ obName: name });
+    addToast(`✓ Listo, ${name}`);
+  };
+
+  const fileRef = useRef(null);
+  const [pendingRestore, setPendingRestore] = useState(null);
+  const makeBackup = async () => {
+    const res = await saveBackup(state);
+    if (res === 'cancelled') return;
+    update({ lastBackupAt: Date.now() });
+    addToast(res === 'shared' ? '✓ Copia lista. Guárdala en Archivos o iCloud' : '✓ Copia descargada');
+  };
+  const pickBackup = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const res = await readBackupFile(file);
+    if (!res.ok) return addToast(res.message);
+    setPendingRestore(res);
+  };
+
   const so = state.settingsOpen;
+  const backupStale = !state.lastBackupAt || Date.now() - state.lastBackupAt > 30 * 86400000;
   const gs = state.generalSubOpen;
 
   return (
@@ -172,58 +198,35 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
         </div>
       </div>
 
-      {/* CUENTA */}
-      <AccordionButton icon={<UserIcon size={17} strokeWidth={1.8} />} label="Cuenta" open={so.cuenta} onClick={() => toggleSec('cuenta')} />
+      {/* PERFIL */}
+      <AccordionButton icon={<UserIcon size={17} strokeWidth={1.8} />} label="Perfil" open={so.cuenta} onClick={() => toggleSec('cuenta')} />
       {so.cuenta && (
         <Panel>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>{account.name}</div>
-              <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>{account.email}</div>
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-3)', letterSpacing: 0.4, marginBottom: 6 }}>TU NOMBRE</div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <input
+                aria-label="Tu nombre"
+                value={nameDraft}
+                onChange={(e) => setNameDraft(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && saveName()}
+                maxLength={30}
+                placeholder="¿Cómo te llamas?"
+                style={{ flex: 1, minWidth: 0, padding: '10px 12px', borderRadius: 12, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text)', fontSize: 15, fontFamily: 'inherit' }}
+              />
+              <button
+                onClick={saveName}
+                disabled={nameDraft.trim() === (state.obName || '') || !nameDraft.trim()}
+                style={{ padding: '0 16px', background: '#141414', color: '#fff', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer', opacity: nameDraft.trim() === (state.obName || '') || !nameDraft.trim() ? 0.35 : 1 }}
+              >
+                Guardar
+              </button>
             </div>
-            <button onClick={() => addToast('Editar perfil próximamente')} style={{ padding: '8px 12px', background: 'var(--surface2)', color: 'var(--text)', border: 'none', borderRadius: 999, fontSize: 12, fontWeight: 500, cursor: 'pointer' }}>
-              Editar
-            </button>
+            <div style={{ fontSize: 11.5, color: 'var(--text-3)', marginTop: 6 }}>Así te saluda Holí cada día.</div>
           </div>
           <Divider />
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>{account.planLabel}</div>
-              <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>{account.planStatus} · {account.planPrice}</div>
-              <div style={{ fontSize: 11.5, color: 'var(--text-3)', marginTop: 1 }}>{account.planRenewal}</div>
-            </div>
-            <button onClick={() => addToast('Abriendo planes…')} style={{ padding: '8px 12px', background: '#91C2F4', color: '#fff', border: 'none', borderRadius: 999, fontSize: 12, fontWeight: 500, cursor: 'pointer', flex: 'none' }}>
-              Cambiar plan
-            </button>
-          </div>
-          {account.isPremium && (
-            <button onClick={() => addToast('Abriendo encuesta de cancelación…')} style={{ textAlign: 'left', background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 12, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>
-              Cancelar suscripción
-            </button>
-          )}
-          <Divider />
-          <div style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--text-2)' }}>Historial de pagos</div>
-          {account.paymentHistory.length === 0 && (
-            <div style={{ fontSize: 12, color: 'var(--text-3)' }}>Sin pagos registrados</div>
-          )}
-          {account.paymentHistory.map((p, i) => (
-            <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, color: 'var(--text-2)' }}>
-              <div>{p.date} · {p.plan}</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ color: 'var(--text)' }}>{p.amount}</span>
-                <span style={{ color: '#6FAE82' }}>{p.status}</span>
-              </div>
-            </div>
-          ))}
-          <button onClick={() => addToast('Abriendo historial completo…')} style={{ textAlign: 'left', background: 'none', border: 'none', color: '#91C2F4', fontSize: 12, cursor: 'pointer', padding: 0 }}>
-            Ver historial completo
-          </button>
-          <Divider />
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 12.5, color: 'var(--text-3)' }}>Sesión activa</div>
-            <button onClick={() => addToast('Sesión cerrada')} style={{ padding: '8px 12px', background: 'none', color: '#b8624f', border: '1px solid var(--border)', borderRadius: 999, fontSize: 12, fontWeight: 500, cursor: 'pointer' }}>
-              Cerrar sesión
-            </button>
+          <div style={{ fontSize: 12, color: 'var(--text-2)', lineHeight: 1.55 }}>
+            🔒 Holí no tiene cuentas ni contraseñas: todo lo que registras se guarda solo en este celular. Haz una <b>copia de seguridad</b> en Configuración → General para no perderlo.
           </div>
         </Panel>
       )}
@@ -363,7 +366,7 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
             </div>
           </div>
           <div style={{ fontSize: 11.5, color: 'var(--text-3)', lineHeight: 1.5 }}>
-            De día suenan más brillantes y de noche más suaves. Si tu iPhone está en modo silencio, no sonarán. Las notificaciones usan el sonido del iPhone (se cambia en Ajustes → Notificaciones → Holí).
+            De día suenan más brillantes y de noche más suaves. Suenan aunque el iPhone esté en silencio; para callarlos, apaga "Sonidos de la app". Las notificaciones usan el sonido del iPhone (se cambia en Ajustes → Notificaciones → Holí).
           </div>
         </Panel>
       )}
@@ -372,6 +375,38 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
       <AccordionButton icon={<GearIcon />} label="General" open={so.general} onClick={() => toggleSec('general')} />
       {so.general && (
         <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, overflow: 'hidden' }}>
+          <SubAccordionRow label="Copia de seguridad" badge={backupStale ? <span style={{ width: 7, height: 7, borderRadius: 99, background: '#E8A23B', display: 'inline-block' }} /> : null} open={gs.backup} onToggle={() => toggleSub('backup')}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ fontSize: 12, color: 'var(--text-2)', lineHeight: 1.55 }}>
+                Guarda todos tus datos en un archivo para recuperarlos si borras la app o cambias de celular.
+                <br />
+                <span style={{ color: backupStale ? '#b07a1f' : 'var(--text-3)' }}>
+                  {state.lastBackupAt ? `Última copia: ${new Date(state.lastBackupAt).toLocaleDateString('es', { day: 'numeric', month: 'long' })}` : 'Aún no has hecho ninguna copia.'}
+                </span>
+              </div>
+              {pendingRestore ? (
+                <div style={{ background: '#FFF6E8', border: '1px solid #F3DDB5', borderRadius: 14, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ fontSize: 12.5, color: '#7a6120', lineHeight: 1.5 }}>
+                    ¿Restaurar la copia{pendingRestore.createdAt ? ` del ${new Date(pendingRestore.createdAt).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}? Reemplazará los datos que tienes ahora en este celular.
+                  </div>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button onClick={() => setPendingRestore(null)} style={{ flex: 1, padding: 10, background: '#fff', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 999, fontSize: 13, cursor: 'pointer' }}>Cancelar</button>
+                    <button onClick={() => restoreBackup(pendingRestore.data)} style={{ flex: 1, padding: 10, background: '#141414', color: '#fff', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Restaurar</button>
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button onClick={makeBackup} style={{ flex: 1, padding: 10, background: '#141414', color: '#fff', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+                    Hacer copia
+                  </button>
+                  <button onClick={() => fileRef.current && fileRef.current.click()} style={{ flex: 1, padding: 10, background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 999, fontSize: 13, fontWeight: 500, cursor: 'pointer' }}>
+                    Restaurar copia
+                  </button>
+                </div>
+              )}
+              <input ref={fileRef} type="file" accept=".json,application/json" onChange={pickBackup} style={{ display: 'none' }} />
+            </div>
+          </SubAccordionRow>
           <SubAccordionRow label="Exportar datos" open={gs.export} onToggle={() => toggleSub('export')}>
             <div style={{ display: 'flex', gap: 8 }}>
               <button onClick={() => printReport(state)} style={{ flex: 1, padding: 10, background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 999, fontSize: 12.5, fontWeight: 500, cursor: 'pointer' }}>
@@ -423,18 +458,10 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
       <AccordionButton icon={<InfoIcon size={17} />} label="Acerca de" open={so.acerca} onClick={() => toggleSec('acerca')} />
       {so.acerca && (
         <Panel>
-          <div style={{ fontSize: 13, color: 'var(--text-2)', lineHeight: 1.6 }}>HOLÍ · v1.0.0<br />Build 2026.08.01 · PWA</div>
-          <Divider />
+          <div style={{ fontSize: 13, color: 'var(--text-2)', lineHeight: 1.6 }}>Holí · tu diario de bienestar</div>
           <div style={{ fontSize: 12.5, color: 'var(--text-2)', lineHeight: 1.6 }}>Hecho para acompañarte cada día.</div>
           <Divider />
-          <div style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--text-2)' }}>Síguenos</div>
-          <div style={{ display: 'flex', gap: 14, fontSize: 12.5 }}>
-            <a href="#" style={{ color: '#3a6a8f', textDecoration: 'none' }}>Instagram</a>
-            <a href="#" style={{ color: '#3a6a8f', textDecoration: 'none' }}>TikTok</a>
-            <a href="mailto:hello@holi-wellness.com" style={{ color: '#3a6a8f', textDecoration: 'none' }}>Email</a>
-          </div>
-          <Divider />
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
             <div style={{ fontSize: 11.5, color: 'var(--text-3)' }}>
               Versión: {BUILD_ID ? new Date(BUILD_ID).toLocaleString('es', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'desarrollo'}
             </div>
@@ -444,7 +471,9 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
                   addToast('Hay una versión nueva. Actualizando…');
                   setTimeout(() => window.location.reload(), 900);
                 } else addToast('✓ Estás en la última versión');
-              }} style={{ padding: '8px 12px', background: 'var(--surface2)', color: 'var(--text)', border: 'none', borderRadius: 999, fontSize: 12, fontWeight: 500, cursor: 'pointer' }}>
+              }}
+              style={{ padding: '8px 12px', background: 'var(--surface2)', color: 'var(--text)', border: 'none', borderRadius: 999, fontSize: 12, fontWeight: 500, cursor: 'pointer' }}
+            >
               Verificar
             </button>
           </div>
