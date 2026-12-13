@@ -73,6 +73,7 @@ export function rolloverPatch(state, now = new Date()) {
     currentDay: today,
     history,
     waterTodayMl: 0,
+    waterLog: [],
     meds: (state.meds || []).map((m) => ({ ...m, taken: false })),
     skincare: {
       ...state.skincare,

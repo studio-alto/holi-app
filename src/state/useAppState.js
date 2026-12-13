@@ -49,6 +49,8 @@ export const defaultState = {
   waterTodayMl: 0,
   waterGoalMl: 2000,
   waterQuickAmount: 250,
+  waterLog: [],
+  waterPresets: null,
   // Only used when notif.cats.water is on — daily push reminder time
   waterReminderTime: '12:00',
 
