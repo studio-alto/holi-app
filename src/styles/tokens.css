@@ -35,6 +35,22 @@ html,body{margin:0;padding:0;background:var(--bg);width:100%;max-width:100%}
   --grad-notif:linear-gradient(90deg,#d4847a,#9b8ec4);
   --grad-sky:linear-gradient(90deg,#C8ECFB,#91C2F4);
   --grad-welcome:linear-gradient(165deg,#C8ECFB,#91C2F4);
+
+  /* Botones principales (negros en claro, claros en oscuro) y campos */
+  --ink:#141414;--on-ink:#ffffff;--field:#ffffff;--header-bg:#EEF1F0EB;
+  color-scheme:light dark;
+}
+
+/* Modo oscuro: sigue al iPhone automáticamente */
+@media (prefers-color-scheme: dark){
+  .holi-wordmark{filter:invert(1) brightness(1.05)}
+  :root{
+    --bg:#0F1112;--surface:#1A1D1F;--surface2:#25292B;--border:#2F3436;
+    --text:#F2F3F2;--text-2:#A9AEAB;--text-3:#8C918E;
+    --ink:#F2F3F2;--on-ink:#121415;--field:#222628;--header-bg:#0F1112EB;
+    --violet-text:#b3a6e0;--sage-text:#9fd0b3;--gold-text:#e2c27e;--link:#8cbde3;
+    --water-light:#1d2a33;--rose-light:#2e2220;
+  }
 }
 
 body{
@@ -46,6 +62,8 @@ body{
 }
 
 button,input,select,textarea{font-family:inherit}
+input,textarea,select{color:var(--text)}
+input::placeholder,textarea::placeholder{color:var(--text-3)}
 
 @keyframes fadeInUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}

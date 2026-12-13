@@ -1,3 +1,4 @@
+import { medTimes } from './medSchedule';
 const LEGAL_DEFS = [
   { key: 'soporte', label: 'Contactar soporte', content: 'Escríbenos a hello@holi-wellness.com contándonos tu problema. Puedes adjuntar logs de depuración desde esta pantalla si el equipo te lo solicita.' },
   { key: 'terminos', label: 'Términos de servicio', content: 'Al usar HOLÍ aceptas estos términos. Las suscripciones se renuevan automáticamente salvo cancelación. Podemos actualizar estos términos; te avisaremos de cambios relevantes.' },
@@ -99,7 +100,7 @@ export function exportStateAsCsv(state) {
   csv += csvRow(['Medicamentos']);
   csv += csvRow(['Nombre', 'Dosis', 'Hora', 'Frecuencia', 'Tomado hoy']);
   state.meds.forEach((m) => {
-    csv += csvRow([m.name, m.dose, m.time, m.freq, m.taken ? 'Sí' : 'No']);
+    csv += csvRow([m.name, m.dose, medTimes(m).join(' / '), m.freq, m.taken ? 'Sí' : 'No']);
   });
   csv += '\n';
 

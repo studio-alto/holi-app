@@ -21,9 +21,9 @@ function presetsOf(state) {
 
 const chip = (selected) => ({
   padding: '8px 14px',
-  background: selected ? '#000000' : 'var(--surface)',
-  border: selected ? '1px solid #000' : '1px solid var(--border)',
-  color: selected ? '#FFFFFF' : 'var(--text-2)',
+  background: selected ? 'var(--ink)' : 'var(--surface)',
+  border: selected ? '1px solid var(--ink)' : '1px solid var(--border)',
+  color: selected ? 'var(--on-ink)' : 'var(--text-2)',
   cursor: 'pointer',
   fontSize: 13.5,
   fontWeight: 600,
@@ -141,7 +141,7 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
       <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 20, padding: 20 }}>
         <div style={{ fontSize: 12.5, fontWeight: 600, color: '#8A8F8C', letterSpacing: 0.3 }}>AGUA HOY</div>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
-          <div style={{ fontSize: 34, fontWeight: 700, color: '#000000', lineHeight: 1 }}>{fmtMl(waterTodayMl)}</div>
+          <div style={{ fontSize: 34, fontWeight: 700, color: 'var(--text)', lineHeight: 1 }}>{fmtMl(waterTodayMl)}</div>
           <div style={{ fontSize: 14, fontWeight: 500, color: '#8A8F8C' }}>de {fmtMl(waterGoalMl)}</div>
           <div style={{ marginLeft: 'auto', fontSize: 15, fontWeight: 700, color: '#1B5C7A' }}>{waterPct}%</div>
         </div>
@@ -162,7 +162,7 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
               <input aria-label="Meta diaria en ml" type="number" inputMode="numeric" value={goalDraft} onChange={(e) => setGoalDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && saveGoal()} style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', padding: '10px 0', fontSize: 16, color: 'var(--text)', fontFamily: 'inherit', outline: 'none' }} />
               <span style={{ fontSize: 13, color: 'var(--text-3)' }}>ml / día</span>
             </div>
-            <button onClick={saveGoal} style={{ padding: '0 16px', background: '#000', color: '#fff', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Guardar</button>
+            <button onClick={saveGoal} style={{ padding: '0 16px', background: 'var(--ink)', color: 'var(--on-ink)', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Guardar</button>
           </div>
         )}
 
@@ -231,7 +231,7 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
               />
               <span style={{ fontSize: 14, color: 'var(--text-3)', fontWeight: 600 }}>ml</span>
             </div>
-            <button onClick={addCustom} style={{ padding: '0 18px', background: '#000', color: '#fff', border: 'none', borderRadius: 999, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+            <button onClick={addCustom} style={{ padding: '0 18px', background: 'var(--ink)', color: 'var(--on-ink)', border: 'none', borderRadius: 999, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
               Agregar
             </button>
           </div>
@@ -243,7 +243,7 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
       ) : (
         <button
           onClick={drinkQuick}
-          style={{ padding: 15, background: '#000000', color: '#FFFFFF', border: 'none', borderRadius: 999, fontWeight: 600, fontSize: 14, cursor: 'pointer' }}
+          style={{ padding: 15, background: 'var(--ink)', color: 'var(--on-ink)', border: 'none', borderRadius: 999, fontWeight: 600, fontSize: 14, cursor: 'pointer' }}
         >
           ＋ Tomar {fmtMl(state.waterQuickAmount)}
         </button>
@@ -277,15 +277,15 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
         </div>
         <div style={{ flex: 1, display: 'flex', justifyContent: 'space-between', textAlign: 'center' }}>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#000000' }}>{avgMl}</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{avgMl}</div>
             <div style={{ fontSize: 10.5, color: '#8A8F8C', marginTop: 2 }}>PROMEDIO</div>
           </div>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#000000' }}>{minMl}</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{minMl}</div>
             <div style={{ fontSize: 10.5, color: '#8A8F8C', marginTop: 2 }}>MÍNIMO</div>
           </div>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#000000' }}>{maxMl}</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{maxMl}</div>
             <div style={{ fontSize: 10.5, color: '#8A8F8C', marginTop: 2 }}>MÁXIMO</div>
           </div>
         </div>

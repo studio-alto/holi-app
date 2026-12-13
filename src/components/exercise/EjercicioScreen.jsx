@@ -3,10 +3,14 @@ import RoutineIcon from './RoutineIcon';
 import RingProgress from '../shared/RingProgress';
 import { computeExerciseDerived } from '../../utils/exercise';
 import { useExerciseActions } from '../../state/useExerciseActions';
+import { useState } from 'react';
+import RoutineEditor from './RoutineEditor';
 
 export default function EjercicioScreen({ state, update, addToast, onNavigate }) {
   const { routineCards, activeRoutineBlocks, exWeekDaysCount, exWeekPct, exLongestStreak, exDoneCount, exTotalCount } = computeExerciseDerived(state);
-  const { toggleRoutineSelection, incrementExercise, completeRoutine } = useExerciseActions(state, update, addToast);
+  const { toggleRoutineSelection, incrementExercise, completeRoutine, saveRoutine, deleteRoutine } = useExerciseActions(state, update, addToast);
+  const [editing, setEditing] = useState(null); // null | 'new' | id de rutina
+  const editingRoutine = editing && editing !== 'new' ? state.routines.find((r) => r.id === editing) : null;
   const allDone = exTotalCount > 0 && exDoneCount === exTotalCount;
 
   return (
@@ -41,13 +45,17 @@ export default function EjercicioScreen({ state, update, addToast, onNavigate })
         </div>
       </div>
 
-      <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-2)' }}>ELEGIR RUTINA</div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-2)' }}>ELEGIR RUTINA</div>
+        <button onClick={() => setEditing('new')} style={{ background: 'none', border: 'none', padding: 0, color: '#4f9a66', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>+ Crear rutina</button>
+      </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {routineCards.map((r) => (
           <div key={r.id} style={{ background: 'var(--surface)', border: `1.5px solid ${r.border}`, borderRadius: 18, padding: 16, display: 'flex', alignItems: 'center', gap: 14 }}>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>{r.name}</div>
               <div style={{ fontSize: 12.5, color: 'var(--text-3)', marginTop: 2 }}>{r.desc}</div>
+              <button onClick={() => setEditing(r.id)} style={{ background: 'none', border: 'none', padding: 0, marginTop: 6, color: '#4f9a66', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Editar</button>
             </div>
             <button
               onClick={() => toggleRoutineSelection(r.id)}
@@ -67,7 +75,7 @@ export default function EjercicioScreen({ state, update, addToast, onNavigate })
             <RoutineIcon routineKey={rb.key} />
             {rb.name}
           </div>
-          <div style={{ background: 'linear-gradient(135deg, #8FC79E16, #6FAE8216)', borderRadius: 14, padding: '12px 14px', fontSize: 16, color: '#000', fontStyle: 'italic', fontWeight: 400, lineHeight: 1.5 }}>
+          <div style={{ background: 'linear-gradient(135deg, #8FC79E16, #6FAE8216)', borderRadius: 14, padding: '12px 14px', fontSize: 16, color: 'var(--text)', fontStyle: 'italic', fontWeight: 400, lineHeight: 1.5 }}>
             {rb.motivation}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -99,8 +107,8 @@ export default function EjercicioScreen({ state, update, addToast, onNavigate })
                 disabled={ex.isDone}
                 style={{
                   padding: '8px 12px',
-                  background: ex.isDone ? 'var(--surface2)' : 'var(--text)',
-                  color: ex.isDone ? 'var(--text-3)' : '#fff',
+                  background: ex.isDone ? 'var(--surface2)' : 'var(--ink)',
+                  color: ex.isDone ? 'var(--text-3)' : 'var(--on-ink)',
                   border: 'none', borderRadius: 999, fontSize: 12, fontWeight: 500,
                   cursor: ex.isDone ? 'default' : 'pointer',
                 }}
@@ -126,10 +134,25 @@ export default function EjercicioScreen({ state, update, addToast, onNavigate })
       <button
         onClick={completeRoutine}
         disabled={allDone}
-        style={{ padding: 15, background: allDone ? 'var(--surface2)' : '#141414', color: allDone ? 'var(--text-3)' : '#fff', border: 'none', borderRadius: 999, fontWeight: 500, cursor: allDone ? 'default' : 'pointer' }}
+        style={{ padding: 15, background: allDone ? 'var(--surface2)' : 'var(--ink)', color: allDone ? 'var(--text-3)' : 'var(--on-ink)', border: 'none', borderRadius: 999, fontWeight: 500, cursor: allDone ? 'default' : 'pointer' }}
       >
         {allDone ? 'Rutina(s) completada(s) ✓' : 'Completar rutina(s)'}
       </button>
+      {editing && (
+        <RoutineEditor
+          routine={editingRoutine}
+          canDelete={state.routines.length > 1}
+          onCancel={() => setEditing(null)}
+          onSave={(data) => {
+            saveRoutine(editingRoutine ? editingRoutine.id : null, data);
+            setEditing(null);
+          }}
+          onDelete={() => {
+            deleteRoutine(editingRoutine.id);
+            setEditing(null);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -28,7 +28,7 @@ export function buildWeekDays(date = new Date(), category, isDoneFor = () => fal
       isFuture,
       icon: isToday ? category.icon : null,
       iconColor: category.color,
-      cardBg: isToday ? '#FFFFFF' : 'transparent',
+      cardBg: isToday ? 'var(--surface)' : 'transparent',
       circleBg: done ? category.doneColor : isToday ? category.bg : 'var(--surface2)',
     };
   });

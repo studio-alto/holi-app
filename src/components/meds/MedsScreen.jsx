@@ -1,33 +1,48 @@
 import { BackIcon, PillIcon } from '../icons/Icons';
 import { useMedsActions } from '../../state/useMedsActions';
+import { formatTime12h, getNextDose, dosesToday, scheduleLabel, WEEKDAY_NAMES } from '../../utils/medSchedule';
 
-function formatTime12h(time) {
-  const [h, m] = time.split(':').map(Number);
-  const period = h >= 12 ? 'pm' : 'am';
-  const hour12 = h % 12 === 0 ? 12 : h % 12;
-  return `${hour12}:${String(m).padStart(2, '0')} ${period}`;
-}
-
-// The next medication still pending today by scheduled time, or — if every timed
-// medication for today is already taken or past — the earliest one tomorrow.
-function getNextMed(meds) {
-  const withTime = meds.filter((m) => m.time && !m.taken);
-  if (withTime.length === 0) return null;
-  const now = new Date();
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  const toMinutes = (t) => {
-    const [h, m] = t.split(':').map(Number);
-    return h * 60 + m;
-  };
-  const upcomingToday = withTime.filter((m) => toMinutes(m.time) >= nowMinutes).sort((a, b) => toMinutes(a.time) - toMinutes(b.time));
-  if (upcomingToday.length > 0) return { med: upcomingToday[0], tomorrow: false };
-  const earliest = [...withTime].sort((a, b) => toMinutes(a.time) - toMinutes(b.time));
-  return { med: earliest[0], tomorrow: true };
+// Una burbuja por toma de hoy; si hoy no toca (semanal), un aviso suave.
+function DoseToggles({ med, onToggle }) {
+  const doses = dosesToday(med);
+  if (doses.length === 0) {
+    return <div style={{ fontSize: 11, color: 'var(--text-3)', flex: 'none', textAlign: 'right' }}>Hoy no<br />toca</div>;
+  }
+  if (doses.length === 1) {
+    const d = doses[0];
+    return (
+      <button
+        aria-label="Marcar tomado"
+        role="checkbox"
+        aria-checked={d.taken}
+        onClick={() => onToggle(med.id, d.time)}
+        style={{ width: 26, height: 26, flex: 'none', borderRadius: '50%', border: `1.5px solid ${d.taken ? 'var(--violet)' : 'var(--border)'}`, background: d.taken ? 'var(--violet)' : 'transparent', color: '#fff', fontSize: 13, cursor: 'pointer' }}
+      >
+        {d.taken ? '✓' : ''}
+      </button>
+    );
+  }
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 'none' }}>
+      {doses.map((d) => (
+        <button
+          key={d.time}
+          role="checkbox"
+          aria-checked={d.taken}
+          aria-label={`Toma de las ${formatTime12h(d.time)}`}
+          onClick={() => onToggle(med.id, d.time)}
+          style={{ padding: '5px 10px', borderRadius: 999, border: `1.5px solid ${d.taken ? 'var(--violet)' : 'var(--border)'}`, background: d.taken ? 'var(--violet)' : 'transparent', color: d.taken ? '#fff' : 'var(--text-2)', fontSize: 11.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
+        >
+          {d.taken ? '✓ ' : ''}{formatTime12h(d.time)}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export default function MedsScreen({ state, update, addToast, onNavigate }) {
   const { editMed, openAddMed, toggleMedTaken, removeMed, toggleMedEdit } = useMedsActions(state, update, addToast);
-  const nextMed = getNextMed(state.meds);
+  const nextMed = getNextDose(state.meds);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -69,13 +84,13 @@ export default function MedsScreen({ state, update, addToast, onNavigate }) {
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: '#5B3E82', letterSpacing: '0.03em' }}>
-              PRÓXIMO MEDICAMENTO{nextMed.tomorrow ? ' · MAÑANA' : ''}
+              PRÓXIMA TOMA{nextMed.offset === 1 ? ' · MAÑANA' : nextMed.offset > 1 ? ` · EL ${WEEKDAY_NAMES[(new Date().getDay() + nextMed.offset) % 7].toUpperCase()}` : ''}
             </div>
             <div style={{ fontSize: 15, fontWeight: 700, color: '#141414', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {nextMed.med.name}
             </div>
             <div style={{ fontSize: 12.5, color: '#5B3E82', marginTop: 1 }}>
-              {formatTime12h(nextMed.med.time)}{nextMed.med.dose ? ` · ${nextMed.med.dose}` : ''}
+              {formatTime12h(nextMed.time)}{nextMed.med.dose ? ` · ${nextMed.med.dose}` : ''}
             </div>
           </div>
         </div>
@@ -107,7 +122,7 @@ export default function MedsScreen({ state, update, addToast, onNavigate }) {
             style={{ flex: 1, paddingLeft: 6, cursor: state.medEditMode ? 'pointer' : 'default' }}
           >
             <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--text)' }}>{m.name}</div>
-            <div style={{ fontSize: 12.5, color: 'var(--text-2)', marginTop: 2 }}>{m.dose} · {m.time} · {m.freq}</div>
+            <div style={{ fontSize: 12.5, color: 'var(--text-2)', marginTop: 2 }}>{[m.dose, scheduleLabel(m)].filter(Boolean).join(' · ')}</div>
             {m.notes && <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>{m.notes}</div>}
           </div>
           {state.medEditMode ? (
@@ -119,13 +134,7 @@ export default function MedsScreen({ state, update, addToast, onNavigate }) {
               ✕
             </button>
           ) : (
-            <button
-              aria-label="Marcar tomado"
-              role="checkbox"
-              aria-checked={m.taken}
-              onClick={() => toggleMedTaken(m.id)}
-              style={{ width: 22, height: 21, flex: 'none', borderRadius: '50%', border: `1.5px solid ${m.taken ? 'var(--violet)' : 'var(--border)'}`, background: m.taken ? 'var(--violet)' : 'transparent', cursor: 'pointer', opacity: 0.56 }}
-            />
+            <DoseToggles med={m} onToggle={toggleMedTaken} />
           )}
         </div>
       ))}

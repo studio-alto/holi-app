@@ -207,7 +207,7 @@ export default function DevocionalScreen({ state, update, addToast, onNavigate }
         setTab(key);
         setOpenId(null);
       }}
-      style={{ flex: 1, padding: '9px 0', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 500, background: tab === key ? '#fff' : 'transparent', color: tab === key ? 'var(--text)' : 'var(--text-2)', boxShadow: tab === key ? '0 1px 3px rgba(0,0,0,0.08)' : 'none' }}
+      style={{ flex: 1, padding: '9px 0', borderRadius: 999, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 500, background: tab === key ? 'var(--surface)' : 'transparent', color: tab === key ? 'var(--text)' : 'var(--text-2)', boxShadow: tab === key ? '0 1px 3px rgba(0,0,0,0.08)' : 'none' }}
     >
       {label}
     </button>

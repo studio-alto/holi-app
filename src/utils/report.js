@@ -1,3 +1,4 @@
+import { scheduleLabel } from './medSchedule';
 // Reporte en PDF: arma una página de resumen y abre el diálogo de impresión
 // del sistema. En iPhone, desde ahí se elige "Guardar en Archivos" o se
 // comparte como PDF; en computador, "Guardar como PDF".
@@ -35,7 +36,7 @@ export function buildReportHtml(state, now = new Date()) {
     .join('');
 
   const meds = (state.meds || [])
-    .map((m) => `<li><b>${esc(m.name)}</b> · ${esc(m.dose || '')} · ${esc(m.time || '')} · ${esc(m.freq || '')}</li>`)
+    .map((m) => `<li><b>${esc(m.name)}</b> · ${esc(m.dose || '')} · ${esc(scheduleLabel(m))}</li>`)
     .join('');
 
   const diary = (state.diary.entries || [])

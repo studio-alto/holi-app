@@ -1,3 +1,4 @@
+import { doseCounts } from './medSchedule';
 // Registro diario real de Holí.
 //
 // Cada día se guarda un resumen en state.history['YYYY-MM-DD'] y, al cambiar
@@ -34,8 +35,8 @@ export function snapshotToday(state) {
   return {
     water: state.waterTodayMl || 0,
     waterGoal: state.waterGoalMl || 2000,
-    medsTotal: meds.length,
-    medsTaken: meds.filter((m) => m.taken).length,
+    medsTotal: doseCounts(meds).total,
+    medsTaken: doseCounts(meds).taken,
     skinAm: am.length > 0 && am.every((s) => s.done),
     skinPm: pm.length > 0 && pm.every((s) => s.done),
     exercise: activeRoutines.length > 0 && activeRoutines.every(isRoutineDone),
@@ -74,7 +75,7 @@ export function rolloverPatch(state, now = new Date()) {
     history,
     waterTodayMl: 0,
     waterLog: [],
-    meds: (state.meds || []).map((m) => ({ ...m, taken: false })),
+    meds: (state.meds || []).map((m) => ({ ...m, taken: false, takenTimes: [] })),
     skincare: {
       ...state.skincare,
       am: (state.skincare.am || []).map((s) => ({ ...s, done: false })),

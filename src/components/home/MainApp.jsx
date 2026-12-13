@@ -101,7 +101,7 @@ export default function MainApp({ state: rawState, update, addToast, resetState 
   // the person edits a medication or a reminder time/toggle — debounced so
   // rapid edits (e.g. typing a dose) don't spam the network.
   const scheduleFingerprint = JSON.stringify({
-    meds: state.meds.map((m) => [m.name, m.dose, m.time, m.notes]),
+    meds: state.meds.map((m) => [m.name, m.dose, m.time, m.times, m.freq, m.weekday, m.notes]),
     cats: state.notif.cats,
     spf: state.skincare.spfReminderTime,
     water: state.waterReminderTime,
@@ -130,14 +130,14 @@ export default function MainApp({ state: rawState, update, addToast, resetState 
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', flex: 1, marginTop: 'calc(-1 * env(safe-area-inset-top, 0px))' }}>
-      <div style={{ position: 'fixed', top: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 600, zIndex: 20, backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', padding: 'calc(16px + env(safe-area-inset-top, 0px)) 20px 12px', borderBottom: '0.5px solid var(--border)', backgroundColor: '#EEF1F0EB' }}>
+      <div style={{ position: 'fixed', top: 0, left: '50%', transform: 'translateX(-50%)', width: '100%', maxWidth: 600, zIndex: 20, backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', padding: 'calc(16px + env(safe-area-inset-top, 0px)) 20px 12px', borderBottom: '0.5px solid var(--border)', backgroundColor: 'var(--header-bg)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <button
             onClick={() => goTo('home')}
             aria-label="Inicio"
             style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center' }}
           >
-            <img src="/holi-wordmark.png" alt="Holí" style={{ height: 34, width: 'auto', display: 'block' }} />
+            <img className="holi-wordmark" src="/holi-wordmark.png" alt="Holí" style={{ height: 34, width: 'auto', display: 'block' }} />
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, background: '#91C2F4', color: '#FFFFFF', padding: '5px 10px', borderRadius: 30, fontSize: 12.5, fontWeight: 100 }}>

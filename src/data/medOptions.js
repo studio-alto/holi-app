@@ -11,4 +11,4 @@ export const MED_COLOR_GRADIENTS = {
 export const MED_TYPE_OPTIONS = ['Anticonceptivo', 'Vitamina', 'Recetado', 'Otro'];
 export const MED_FREQ_OPTIONS = ['Diario', 'Semanal', 'Cada 8 horas', 'Cada 12 horas'];
 
-export const emptyMedForm = () => ({ name: '', type: 'Vitamina', dose: '', freq: 'Diario', time: '08:00', notes: '', color: '#d4847a' });
+export const emptyMedForm = () => ({ name: '', type: 'Vitamina', dose: '', freq: 'Diario', time: '08:00', times: ['08:00'], weekday: new Date().getDay(), notes: '', color: '#d4847a' });

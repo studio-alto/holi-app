@@ -1,5 +1,5 @@
 import { BackIcon, MoodIcon } from '../icons/Icons';
-import { computeDiaryDerived } from '../../utils/diary';
+import { computeDiaryDerived, computeMoodTrends } from '../../utils/diary';
 import { useDiaryActions } from '../../state/useDiaryActions';
 
 function DiaryIcon({ size = 20, color = '#91C2F4', strokeWidth = 1.8 }) {
@@ -8,6 +8,57 @@ function DiaryIcon({ size = 20, color = '#91C2F4', strokeWidth = 1.8 }) {
       <path d="M4 20l1-4 11-11 3 3-11 11z" />
       <path d="M14 6l3 3" />
     </svg>
+  );
+}
+
+function MoodTrends({ state }) {
+  const t = computeMoodTrends(state);
+  if (t.total === 0) return null;
+  return (
+    <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Tu ánimo · últimas 4 semanas</div>
+        <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>
+          {t.top ? `Te has sentido más ${t.top.label.toLowerCase()}` : ''}{t.goodPct ? ` · ${t.goodPct}% días buenos o tranquilos` : ''}
+        </div>
+      </div>
+      <div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 6, marginBottom: 4 }}>
+          {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => (
+            <div key={d} style={{ fontSize: 10, fontWeight: 600, color: 'var(--text-3)', textAlign: 'center' }}>{d}</div>
+          ))}
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 6 }}>
+          {t.cells.map((c) => (
+            <div
+              key={c.key}
+              title={c.mood || ''}
+              style={{
+                aspectRatio: '1', borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10.5, fontWeight: 600,
+                background: c.color || (c.future ? 'transparent' : 'var(--surface2)'),
+                color: c.color ? '#fff' : 'var(--text-3)',
+                border: c.isToday ? '2px solid var(--text)' : c.future ? '1px dashed var(--border)' : 'none',
+                opacity: c.future ? 0.5 : 1,
+              }}
+            >
+              {c.day}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+        {t.counts.filter((c) => c.count > 0).sort((a, b) => b.count - a.count).map((c) => (
+          <div key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <MoodIcon mood={c.key} size={18} color={c.color} />
+            <div style={{ width: 66, fontSize: 12, color: 'var(--text-2)' }}>{c.label}</div>
+            <div style={{ flex: 1, height: 8, background: 'var(--surface2)', borderRadius: 4, overflow: 'hidden' }}>
+              <div style={{ height: '100%', width: `${Math.round((c.count / t.total) * 100)}%`, background: c.color, borderRadius: 4 }} />
+            </div>
+            <div style={{ width: 44, textAlign: 'right', fontSize: 11.5, color: 'var(--text-3)' }}>{c.count} {c.count === 1 ? 'día' : 'días'}</div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -46,6 +97,11 @@ export default function DiarioScreen({ state, update, addToast, onNavigate }) {
             </button>
           ))}
         </div>
+        <div style={{ display: 'flex', gap: 8, marginTop: 5 }}>
+          {moods.map((mo) => (
+            <div key={mo.emoji} style={{ flex: 1, textAlign: 'center', fontSize: 10.5, fontWeight: mo.selected ? 700 : 500, color: mo.selected ? mo.iconColor : 'var(--text-3)' }}>{mo.label}</div>
+          ))}
+        </div>
         <textarea
           aria-label="Escribe tu entrada"
           placeholder="Escribe lo que quieras recordar de hoy..."
@@ -61,6 +117,8 @@ export default function DiarioScreen({ state, update, addToast, onNavigate }) {
           Guardar entrada
         </button>
       </div>
+
+      <MoodTrends state={state} />
 
       <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-2)', marginTop: 4 }}>ENTRADAS ANTERIORES</div>
       {entries.length === 0 && (

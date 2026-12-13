@@ -43,5 +43,39 @@ export function useExerciseActions(state, update, addToast) {
     addToast('✓ ¡Rutina completada! 💪');
   };
 
-  return { toggleRoutineSelection, incrementExercise, completeRoutine };
+  // Crear (id null) o editar una rutina. Conserva el avance de hoy de los
+  // ejercicios que siguen teniendo el mismo nombre.
+  const saveRoutine = (id, { name, exercises }) => {
+    const desc = exercises.map((e) => e.name).slice(0, 3).join(', ') + (exercises.length > 3 ? '…' : '');
+    if (!id) {
+      const newId = `r${Date.now()}`;
+      update((prev) => ({
+        routines: [...prev.routines, { id: newId, key: 'body', custom: true, name, desc, exercises: exercises.map((e) => ({ ...e, done: 0 })) }],
+        selectedRoutineIds: [...prev.selectedRoutineIds, newId],
+      }));
+      playSound('success');
+      addToast('✓ Rutina creada');
+      return;
+    }
+    update((prev) => ({
+      routines: prev.routines.map((r) => {
+        if (r.id !== id) return r;
+        const done = Object.fromEntries(r.exercises.map((e) => [e.name, e.done]));
+        return { ...r, name, desc, exercises: exercises.map((e) => ({ ...e, done: Math.min(e.sets, done[e.name] || 0) })) };
+      }),
+    }));
+    addToast('✓ Rutina actualizada');
+  };
+
+  const deleteRoutine = (id) => {
+    update((prev) => {
+      const routines = prev.routines.filter((r) => r.id !== id);
+      let selected = prev.selectedRoutineIds.filter((x) => x !== id);
+      if (selected.length === 0 && routines.length) selected = [routines[0].id];
+      return { routines, selectedRoutineIds: selected };
+    });
+    addToast('Rutina eliminada');
+  };
+
+  return { toggleRoutineSelection, incrementExercise, completeRoutine, saveRoutine, deleteRoutine };
 }

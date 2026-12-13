@@ -1,3 +1,4 @@
+import { medTimes, takenTimesOf, doseCounts } from '../utils/medSchedule';
 import { playSound } from '../utils/sound';
 import { emptyMedForm } from '../data/medOptions';
 
@@ -10,7 +11,7 @@ export function useMedsActions(state, update, addToast) {
     update({
       medModalOpen: true,
       editingMedId: id,
-      medForm: { name: m.name, type: m.type, dose: m.dose, freq: m.freq, time: m.time, notes: m.notes, color: m.color },
+      medForm: { name: m.name, type: m.type, dose: m.dose, freq: m.freq, time: medTimes(m)[0] || m.time, times: medTimes(m), weekday: typeof m.weekday === 'number' ? m.weekday : new Date().getDay(), notes: m.notes, color: m.color },
     });
   };
 
@@ -19,10 +20,17 @@ export function useMedsActions(state, update, addToast) {
   const saveMed = () => {
     update((prev) => {
       if (!prev.medForm.name.trim()) return { medModalOpen: false };
+      const times = medTimes(prev.medForm);
+      const form = { ...prev.medForm, times, time: times[0] || prev.medForm.time };
       if (prev.editingMedId) {
-        return { meds: prev.meds.map((m) => (m.id === prev.editingMedId ? { ...m, ...prev.medForm } : m)), medModalOpen: false };
+        return {
+          meds: prev.meds.map((m) =>
+            m.id === prev.editingMedId ? { ...m, ...form, takenTimes: takenTimesOf(m).filter((t) => times.includes(t)) } : m
+          ),
+          medModalOpen: false,
+        };
       }
-      const newMed = { id: Date.now(), taken: false, ...prev.medForm };
+      const newMed = { id: Date.now(), taken: false, takenTimes: [], ...form };
       return { meds: [...prev.meds, newMed], medModalOpen: false };
     });
     addToast('✓ Medicamento guardado');
@@ -30,13 +38,25 @@ export function useMedsActions(state, update, addToast) {
 
   const setMedForm = (form) => update({ medForm: form });
 
-  const toggleMedTaken = (id) => {
+  // Marca o desmarca una toma (time) de hoy. Sin time: la única toma.
+  const toggleMedTaken = (id, time) => {
     const med = state.meds.find((m) => m.id === id);
-    if (med && !med.taken) {
-      const allTakenAfter = state.meds.every((m) => m.id === id || m.taken);
-      playSound(allTakenAfter && state.meds.length > 1 ? 'goal' : 'success');
+    if (!med) return;
+    const slot = time || medTimes(med)[0] || '—';
+    const wasTaken = takenTimesOf(med).includes(slot);
+    if (!wasTaken) {
+      const { total, taken } = doseCounts(state.meds);
+      playSound(taken + 1 >= total && total > 1 ? 'goal' : 'success');
     }
-    update((prev) => ({ meds: prev.meds.map((m) => (m.id === id ? { ...m, taken: !m.taken } : m)) }));
+    update((prev) => ({
+      meds: prev.meds.map((m) => {
+        if (m.id !== id) return m;
+        const cur = takenTimesOf(m);
+        const takenTimes = wasTaken ? cur.filter((t) => t !== slot) : [...cur, slot];
+        const due = medTimes(m).length || 1;
+        return { ...m, takenTimes, taken: takenTimes.length >= due };
+      }),
+    }));
   };
 
   const removeMed = (id) => {

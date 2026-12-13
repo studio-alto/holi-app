@@ -217,7 +217,7 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
               <button
                 onClick={saveName}
                 disabled={nameDraft.trim() === (state.obName || '') || !nameDraft.trim()}
-                style={{ padding: '0 16px', background: '#141414', color: '#fff', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer', opacity: nameDraft.trim() === (state.obName || '') || !nameDraft.trim() ? 0.35 : 1 }}
+                style={{ padding: '0 16px', background: 'var(--ink)', color: 'var(--on-ink)', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer', opacity: nameDraft.trim() === (state.obName || '') || !nameDraft.trim() ? 0.35 : 1 }}
               >
                 Guardar
               </button>
@@ -258,12 +258,12 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
               {permState === 'unsupported' && 'Para recibir notificaciones en iPhone, agrega Holí a tu pantalla de inicio y ábrela desde ese ícono.'}
             </div>
             {permState === 'default' && (
-              <button onClick={allowNotifications} style={{ padding: 10, background: '#141414', color: '#fff', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+              <button onClick={allowNotifications} style={{ padding: 10, background: 'var(--ink)', color: 'var(--on-ink)', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
                 Permitir notificaciones
               </button>
             )}
             {permState === 'granted' && (
-              <button onClick={runTest} disabled={testing} style={{ padding: 10, background: '#fff', color: '#141414', border: '1px solid var(--border)', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: testing ? 'default' : 'pointer' }}>
+              <button onClick={runTest} disabled={testing} style={{ padding: 10, background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: testing ? 'default' : 'pointer' }}>
                 {testing ? 'Enviando…' : 'Enviar notificación de prueba'}
               </button>
             )}
@@ -390,13 +390,13 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
                     ¿Restaurar la copia{pendingRestore.createdAt ? ` del ${new Date(pendingRestore.createdAt).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}? Reemplazará los datos que tienes ahora en este celular.
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <button onClick={() => setPendingRestore(null)} style={{ flex: 1, padding: 10, background: '#fff', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 999, fontSize: 13, cursor: 'pointer' }}>Cancelar</button>
-                    <button onClick={() => restoreBackup(pendingRestore.data)} style={{ flex: 1, padding: 10, background: '#141414', color: '#fff', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Restaurar</button>
+                    <button onClick={() => setPendingRestore(null)} style={{ flex: 1, padding: 10, background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 999, fontSize: 13, cursor: 'pointer' }}>Cancelar</button>
+                    <button onClick={() => restoreBackup(pendingRestore.data)} style={{ flex: 1, padding: 10, background: 'var(--ink)', color: 'var(--on-ink)', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Restaurar</button>
                   </div>
                 </div>
               ) : (
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button onClick={makeBackup} style={{ flex: 1, padding: 10, background: '#141414', color: '#fff', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+                  <button onClick={makeBackup} style={{ flex: 1, padding: 10, background: 'var(--ink)', color: 'var(--on-ink)', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
                     Hacer copia
                   </button>
                   <button onClick={() => fileRef.current && fileRef.current.click()} style={{ flex: 1, padding: 10, background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 999, fontSize: 13, fontWeight: 500, cursor: 'pointer' }}>

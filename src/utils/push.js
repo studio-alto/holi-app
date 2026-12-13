@@ -1,5 +1,7 @@
 // Real browser push notifications via a small Cloudflare Worker (see /worker).
 // No accounts, no email — a device's push subscription endpoint IS its id.
+import { medTimes } from './medSchedule';
+
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY || '';
 const WORKER_URL = import.meta.env.VITE_PUSH_WORKER_URL || '';
 
@@ -36,8 +38,10 @@ export function buildReminderSchedule(state) {
 
   if (state.notif.cats.meds) {
     state.meds.forEach((m) => {
-      if (!m.time) return;
-      schedule.push({ type: 'med', time: m.time, label: m.name, dose: m.dose, notes: m.notes });
+      const weekly = m.freq === 'Semanal' && typeof m.weekday === 'number';
+      medTimes(m).forEach((time) => {
+        schedule.push({ type: 'med', time, label: m.name, dose: m.dose, notes: m.notes, ...(weekly ? { day: m.weekday } : {}) });
+      });
     });
   }
 

@@ -1,4 +1,5 @@
 import { BackIcon, BellIcon, PillIcon, SunIcon, DropIcon, ExerciseIcon, MoonIcon } from '../icons/Icons';
+import { dosesToday } from '../../utils/medSchedule';
 import { snapshotToday } from '../../utils/history';
 import { isPushSupported } from '../../utils/push';
 
@@ -20,11 +21,13 @@ function buildTodayReminders(state) {
   const list = [];
 
   if (cats.meds) {
-    state.meds
-      .filter((m) => m.time)
-      .forEach((m) =>
-        list.push({ key: `med-${m.id}`, Icon: PillIcon, time: m.time, title: m.name, desc: [m.dose, m.notes].filter(Boolean).join(' · ') || 'Medicamento', done: !!m.taken, screen: 'meds' })
-      );
+    state.meds.forEach((m) =>
+      dosesToday(m)
+        .filter((d) => d.time)
+        .forEach((d) =>
+          list.push({ key: `med-${m.id}-${d.time}`, Icon: PillIcon, time: d.time, title: m.name, desc: [m.dose, m.notes].filter(Boolean).join(' · ') || 'Medicamento', done: d.taken, screen: 'meds' })
+        )
+    );
   }
   if (cats.sun) {
     list.push({ key: 'sun', Icon: SunIcon, time: state.skincare.spfReminderTime || '08:00', title: 'Bloqueador solar', desc: 'Aplica tu SPF antes de salir', done: snap.skinAm, screen: 'piel' });
