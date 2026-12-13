@@ -14,6 +14,7 @@ import Switch from '../shared/Switch';
 import { computeAccountInfo, getDndDayChips, getLegalItems, getNotifCats, exportStateAsCsv } from '../../utils/settings';
 import { downloadTextFile } from '../../utils/download';
 import { subscribeToPush, syncSubscription } from '../../utils/push';
+import { playSound } from '../../utils/sound';
 
 function AccordionButton({ icon, label, extra, open, onClick }) {
   return (
@@ -98,6 +99,13 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
 
   const toggleVib = (key) => update((prev) => ({ notif: { ...prev.notif, vib: { ...prev.notif.vib, [key]: !prev.notif.vib[key] } } }));
   const setSoundVolume = (e) => update({ soundVolume: Number(e.target.value) });
+  const soundOn = state.soundOn !== false;
+  const toggleSound = (on) => {
+    update({ soundOn: on });
+    if (on) playSound('success', { force: true, volume: state.soundVolume || 50 });
+  };
+  // Al soltar el control, suena una muestra con el volumen elegido.
+  const previewVolume = () => playSound('tap', { force: true, volume: state.soundVolume });
   const toggleLegal = (key) => update((prev) => ({ legalOpen: prev.legalOpen === key ? null : key }));
 
   const exportCsv = () => {
@@ -264,10 +272,40 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
       {/* SONIDO */}
       <AccordionButton icon={<SoundIcon />} label="Sonido" open={so.sonido} onClick={() => toggleSec('sonido')} />
       {so.sonido && (
-        <Panel style={{ gap: 10 }}>
-          <div style={{ fontSize: 13, color: 'var(--text-2)' }}>Elige el volumen que quieras</div>
-          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-3)', letterSpacing: 0.4, marginTop: 4 }}>SONIDO DEL TEMA</div>
-          <input aria-label="Volumen del sonido del tema" type="range" min="0" max="100" value={state.soundVolume} onChange={setSoundVolume} style={{ width: '100%', accentColor: '#91C2F4' }} />
+        <Panel style={{ gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--text)' }}>Sonidos de la app</div>
+              <div style={{ fontSize: 12, color: 'var(--text-2)' }}>Al tomar agua, completar pasos y lograr metas</div>
+            </div>
+            <Switch checked={soundOn} onChange={toggleSound} ariaLabel="Sonidos de la app" />
+          </div>
+          <div style={{ opacity: soundOn ? 1 : 0.45, pointerEvents: soundOn ? 'auto' : 'none' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 600, color: 'var(--text-3)', letterSpacing: 0.4 }}>
+              <span>VOLUMEN</span>
+              <span>{state.soundVolume}%</span>
+            </div>
+            <input aria-label="Volumen de los sonidos" type="range" min="0" max="100" value={state.soundVolume} onChange={setSoundVolume} onPointerUp={previewVolume} onKeyUp={previewVolume} style={{ width: '100%', accentColor: '#91C2F4' }} />
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
+              {[
+                ['tap', 'Toque'],
+                ['success', 'Logro'],
+                ['goal', 'Meta cumplida'],
+                ['timer', 'Cronómetro'],
+              ].map(([kind, label]) => (
+                <button
+                  key={kind}
+                  onClick={() => playSound(kind, { force: true, volume: state.soundVolume })}
+                  style={{ padding: '9px 10px', background: 'var(--surface2)', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 999, fontSize: 12.5, fontWeight: 500, cursor: 'pointer' }}
+                >
+                  ▶ {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-3)', lineHeight: 1.5 }}>
+            De día suenan más brillantes y de noche más suaves. Si tu iPhone está en modo silencio, no sonarán. Las notificaciones usan el sonido del iPhone (se cambia en Ajustes → Notificaciones → Holí).
+          </div>
         </Panel>
       )}
 

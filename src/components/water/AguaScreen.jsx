@@ -1,3 +1,4 @@
+import { playSound } from '../../utils/sound';
 import { DropIcon, BackIcon } from '../icons/Icons';
 import { waterMood, buildWaterHistory } from '../../utils/water';
 
@@ -22,6 +23,9 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
   const glassesLeft = Math.max(0, glassesTotal - glassesDone);
 
   const drinkQuick = () => {
+    const before = state.waterTodayMl;
+    const after = before + state.waterQuickAmount;
+    playSound(before < state.waterGoalMl && after >= state.waterGoalMl ? 'goal' : 'tap');
     update((prev) => ({ waterTodayMl: prev.waterTodayMl + prev.waterQuickAmount }));
     addToast?.(`✓ +${state.waterQuickAmount}ml agregados`);
   };

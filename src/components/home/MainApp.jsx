@@ -18,6 +18,9 @@ import { buildWeekDays, todayLabel } from '../../utils/date';
 import { getWeekStripCategory } from '../../utils/weekStripCategory';
 import { useMedsActions } from '../../state/useMedsActions';
 import { syncSubscription } from '../../utils/push';
+import { setSoundSettings, unlockAudioOnFirstTouch } from '../../utils/sound';
+
+unlockAudioOnFirstTouch();
 
 const NO_WEEK_STRIP_SCREENS = new Set(['home', 'diario', 'devocional', 'progreso', 'notificaciones', 'settings']);
 
@@ -27,6 +30,8 @@ export default function MainApp({ state, update, addToast, resetState }) {
   const weekDays = useMemo(() => buildWeekDays(today, weekCategory), [today, weekCategory]);
   const label = useMemo(() => todayLabel(today), [today]);
   const meds = useMedsActions(state, update, addToast);
+  // Mantiene el volumen y el interruptor de sonido al día para playSound().
+  setSoundSettings({ on: state.soundOn, volume: state.soundVolume });
 
   // Keep the Worker's copy of "when to remind this device" in sync whenever
   // the person edits a medication or a reminder time/toggle — debounced so

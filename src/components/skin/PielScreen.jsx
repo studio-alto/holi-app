@@ -1,3 +1,4 @@
+import { playSound } from '../../utils/sound';
 import { useEffect, useRef, useState } from 'react';
 import { BackIcon, SkinIcon, SunIcon, MoonIcon } from '../icons/Icons';
 import { computeSkinDerived } from '../../utils/skincare';
@@ -59,6 +60,7 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
       if (remaining <= 0) {
         clearTimerInterval();
         setTimerRunning(false);
+        playSound('timer');
         addToast?.('✓ Tiempo de espera completado ⏱️');
       }
     }, 1000);
@@ -78,6 +80,12 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
   const setPeriod = (p) => update((prev) => ({ skincare: { ...prev.skincare, period: p } }));
 
   const toggleSkinStep = (id) => {
+    const steps = state.skincare[period] || [];
+    const step = steps.find((st) => st.id === id);
+    if (step && !step.done) {
+      const allDoneAfter = steps.every((st) => st.id === id || st.done);
+      playSound(allDoneAfter ? 'goal' : 'tap');
+    }
     update((prev) => ({
       skincare: { ...prev.skincare, [period]: prev.skincare[period].map((st) => (st.id === id ? { ...st, done: !st.done } : st)) },
     }));

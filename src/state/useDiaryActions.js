@@ -1,3 +1,4 @@
+import { playSound } from '../utils/sound';
 export function useDiaryActions(state, update, addToast) {
   const setMood = (emoji) => update((prev) => ({ diary: { ...prev.diary, mood: emoji } }));
 
@@ -9,6 +10,7 @@ export function useDiaryActions(state, update, addToast) {
       const entry = { id: Date.now(), date: 'hoy', mood: prev.diary.mood || '😊', text: prev.diary.text.trim() };
       return { diary: { mood: null, text: '', entries: [entry, ...prev.diary.entries] } };
     });
+    playSound('success');
     addToast('✓ Entrada guardada');
   };
 

@@ -1,3 +1,4 @@
+import { playSound } from '../utils/sound';
 import { emptyMedForm } from '../data/medOptions';
 
 export function useMedsActions(state, update, addToast) {
@@ -29,7 +30,14 @@ export function useMedsActions(state, update, addToast) {
 
   const setMedForm = (form) => update({ medForm: form });
 
-  const toggleMedTaken = (id) => update((prev) => ({ meds: prev.meds.map((m) => (m.id === id ? { ...m, taken: !m.taken } : m)) }));
+  const toggleMedTaken = (id) => {
+    const med = state.meds.find((m) => m.id === id);
+    if (med && !med.taken) {
+      const allTakenAfter = state.meds.every((m) => m.id === id || m.taken);
+      playSound(allTakenAfter && state.meds.length > 1 ? 'goal' : 'success');
+    }
+    update((prev) => ({ meds: prev.meds.map((m) => (m.id === id ? { ...m, taken: !m.taken } : m)) }));
+  };
 
   const removeMed = (id) => {
     update((prev) => ({ meds: prev.meds.filter((m) => m.id !== id) }));

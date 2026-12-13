@@ -1,27 +1,139 @@
-// A short two-note chime synthesized with the Web Audio API — no audio
-// asset to ship or maintain, respects the volume slider in Configuración.
+// Sonidos de la app, sintetizados con Web Audio API (sin archivos de audio).
+// - Respetan el volumen y el interruptor de Configuración → Sonido.
+// - Cambian con el momento del día: en la mañana más brillantes, en la noche
+//   más graves y suaves (como "Hoy Importa").
+// - En iPhone, el interruptor de silencio físico también los silencia.
+//
+// El volumen se guarda aquí (setSoundSettings) para no tener que pasarlo por
+// cada pantalla; MainApp lo sincroniza con el estado.
+
 let audioCtx;
+let settings = { on: true, volume: 50 };
 
-export function playChime(volume = 50) {
-  if (volume <= 0) return;
+export function setSoundSettings({ on, volume }) {
+  settings = { on: on !== false, volume: typeof volume === 'number' ? volume : 50 };
+}
+
+function getCtx() {
+  if (typeof window === 'undefined') return null;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  audioCtx = audioCtx || new Ctx();
+  // iOS suspende el contexto hasta un toque del usuario.
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
+// iOS solo permite audio después de una interacción: lo "despertamos" con el
+// primer toque para que el primer sonido no se pierda.
+export function unlockAudioOnFirstTouch() {
+  if (typeof window === 'undefined') return;
+  const unlock = () => {
+    const ctx = getCtx();
+    if (ctx) {
+      const buf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
+    }
+    window.removeEventListener('touchend', unlock);
+    window.removeEventListener('click', unlock);
+  };
+  window.addEventListener('touchend', unlock, { once: true });
+  window.addEventListener('click', unlock, { once: true });
+}
+
+function isNight() {
+  const h = new Date().getHours();
+  return h >= 18 || h < 5;
+}
+
+// Una nota con envolvente suave (sin "clicks"), con un armónico leve para
+// que suene a campanita y no a pitido.
+function note(ctx, out, { freq, start, dur, type = 'sine', gain = 1 }) {
+  const osc = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const g = ctx.createGain();
+  const g2 = ctx.createGain();
+
+  osc.type = type;
+  osc.frequency.value = freq;
+  osc2.type = 'sine';
+  osc2.frequency.value = freq * 2;
+  g2.gain.value = 0.18;
+
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(gain, start + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+  osc.connect(g);
+  osc2.connect(g2);
+  g2.connect(g);
+  g.connect(out);
+
+  osc.start(start);
+  osc2.start(start);
+  osc.stop(start + dur + 0.05);
+  osc2.stop(start + dur + 0.05);
+}
+
+// Notas en Hz (escala pentatónica de Do, siempre suena armoniosa).
+const N = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G4: 392, A4: 440, C4: 261.63, E4: 329.63 };
+
+const PATTERNS = {
+  // Toque corto: agregar agua, marcar un paso o una serie.
+  tap: [{ f: N.E6, t: 0, d: 0.18 }],
+  // Logro: tomar un medicamento, guardar el diario, completar la frase.
+  success: [
+    { f: N.C6, t: 0, d: 0.25 },
+    { f: N.E6, t: 0.09, d: 0.35 },
+  ],
+  // Meta cumplida: meta de agua, rutina completa, todos los pasos de piel.
+  goal: [
+    { f: N.C5, t: 0, d: 0.3 },
+    { f: N.E5, t: 0.1, d: 0.3 },
+    { f: N.G5, t: 0.2, d: 0.35 },
+    { f: N.C6, t: 0.32, d: 0.7 },
+  ],
+  // Fin del cronómetro: campanita que se repite.
+  timer: [
+    { f: N.A5, t: 0, d: 0.5 },
+    { f: N.E5, t: 0.22, d: 0.5 },
+    { f: N.A5, t: 0.6, d: 0.5 },
+    { f: N.E5, t: 0.82, d: 0.8 },
+  ],
+};
+
+export function playSound(kind = 'success', opts = {}) {
+  const volume = opts.volume ?? settings.volume;
+  if (!opts.force && (!settings.on || volume <= 0)) return;
+  const pattern = PATTERNS[kind] || PATTERNS.success;
+
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const ctx = audioCtx;
-    const now = ctx.currentTime;
-    const gain = ctx.createGain();
-    gain.gain.value = Math.min(1, volume / 100) * 0.2;
-    gain.connect(ctx.destination);
+    const ctx = getCtx();
+    if (!ctx) return;
+    const night = opts.night ?? isNight();
+    const out = ctx.createGain();
+    // Noche: una octava abajo, más suave y con un poco más de cola.
+    out.gain.value = Math.min(1, volume / 100) * (night ? 0.22 : 0.28);
+    out.connect(ctx.destination);
 
-    [880, 1320].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      osc.connect(gain);
-      const start = now + i * 0.12;
-      osc.start(start);
-      osc.stop(start + 0.15);
+    const now = ctx.currentTime + 0.02;
+    pattern.forEach(({ f, t, d }) => {
+      note(ctx, out, {
+        freq: night ? f / 2 : f,
+        start: now + t * (night ? 1.15 : 1),
+        dur: d * (night ? 1.4 : 1),
+        type: night ? 'triangle' : 'sine',
+      });
     });
   } catch {
-    // Web Audio unavailable (older browser, autoplay policy) — silently skip
+    // Web Audio no disponible: se omite en silencio.
   }
+}
+
+// Compatibilidad con el nombre anterior.
+export function playChime(volume = settings.volume) {
+  playSound('success', { volume });
 }

@@ -119,6 +119,7 @@ export const defaultState = {
   legalOpen: null,
   lastUpdateCheck: '09 ago 2026',
   soundVolume: 50,
+  soundOn: true,
   settingsOpen: { cuenta: false, notif: false, sonido: false, general: false, soporte: false, acerca: false },
   generalSubOpen: { export: false, delete: false },
   notif: {

@@ -1,6 +1,8 @@
+import { playSound } from '../utils/sound';
 export function useDevocionalActions(update, addToast) {
   const markDevocionalRead = (readKey) => {
     update({ devocionalReadKey: readKey });
+    playSound('success');
     addToast('✓ Frase completada');
   };
 
@@ -10,6 +12,7 @@ export function useDevocionalActions(update, addToast) {
       const favs = prev.devocionalFavs || [];
       return { devocionalFavs: isFav ? favs.filter((f) => f !== id) : [id, ...favs.filter((f) => f !== id)] };
     });
+    if (!isFav) playSound('tap');
     addToast(isFav ? 'Quitada de favoritas' : '♡ Guardada en favoritas');
   };
 

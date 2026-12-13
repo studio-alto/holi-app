@@ -1,3 +1,4 @@
+import { playSound } from '../utils/sound';
 // exWeek is Monday-first (L M X J V S D); JS getDay() is Sunday-first.
 const todayWeekIdx = () => (new Date().getDay() + 6) % 7;
 
@@ -24,6 +25,9 @@ export function useExerciseActions(state, update, addToast) {
   };
 
   const incrementExercise = (routineId, idx) => {
+    const r = state.routines.find((x) => x.id === routineId);
+    const ex = r && r.exercises[idx];
+    if (ex && ex.done < ex.sets) playSound('tap');
     update((prev) => {
       const routines = prev.routines.map((r) =>
         r.id !== routineId
@@ -46,6 +50,7 @@ export function useExerciseActions(state, update, addToast) {
       );
       return { routines, exWeek: markTodayIfAllDone(prev, routines) };
     });
+    playSound('goal');
     addToast('✓ ¡Rutina completada! 💪');
   };
 
