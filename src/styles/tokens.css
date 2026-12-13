@@ -79,3 +79,11 @@ button,input,select,textarea{font-family:inherit}
   flex-direction:column;
   padding-top:env(safe-area-inset-top, 0px);
 }
+
+/* Hoy Importa: la frase aparece suavemente y las estrellas titilan */
+@keyframes fraseReveal{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes twinkle{0%,100%{opacity:0.25}50%{opacity:0.95}}
+.frase-reveal{animation:fraseReveal 0.9s ease both}
+.frase-reveal-late{animation:fraseReveal 0.9s ease 0.35s both}
+.frase-star{animation:twinkle 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.frase-reveal,.frase-reveal-late,.frase-star{animation:none}}

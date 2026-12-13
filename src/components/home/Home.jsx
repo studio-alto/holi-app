@@ -2,13 +2,14 @@ import CategoryCard from './CategoryCard';
 import { DropIcon, PillIcon, ExerciseIcon, SkinIcon, ArrowRightIcon, SparkleIcon } from '../icons/Icons';
 import { computeExerciseDerived } from '../../utils/exercise';
 import { computeSkinDerived } from '../../utils/skincare';
-import { computeDevocionalDerived } from '../../utils/devocional';
+import { useFraseActual } from '../../utils/devocional';
+import { Stars, SunGlow } from '../devocional/DevocionalScreen';
 
 export default function Home({ state, onNavigate }) {
   const medWeekPct = state.medWeekPct;
   const { exDoneCount, exTotalCount } = computeExerciseDerived(state);
   const { homeSkinNextText } = computeSkinDerived(state);
-  const { teaser: devocionalTeaser } = computeDevocionalDerived(state);
+  const { frase, moment, readKey } = useFraseActual();
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -19,13 +20,18 @@ export default function Home({ state, onNavigate }) {
 
       <button
         onClick={() => onNavigate('devocional')}
-        style={{ textAlign: 'left', border: '0.5px solid #FFFFFF', borderRadius: 18, padding: 18, cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', opacity: 0.94, backgroundColor: '#000000' }}
+        style={{ position: 'relative', overflow: 'hidden', textAlign: 'left', border: 'none', borderRadius: 20, padding: 18, cursor: 'pointer', background: moment.bg, boxShadow: '0 6px 20px rgba(20,26,51,0.10)' }}
       >
-        <div style={{ fontSize: 11.5, fontWeight: 700, color: '#D0F8FA', letterSpacing: 0.4 }}>HOY IMPORTA</div>
-        <div style={{ fontWeight: 400, fontSize: 16, color: '#FFFFFF', marginTop: 6, lineHeight: 1.5 }}>&ldquo;{devocionalTeaser}&rdquo;</div>
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 12, background: '#fff', color: '#000', padding: '7px 16px', borderRadius: 999, fontSize: 12, fontWeight: 600 }}>
-            Ir <ArrowRightIcon />
+        {moment.key === 'noche' ? <Stars count={14} /> : <SunGlow />}
+        <div style={{ position: 'relative', fontSize: 11.5, fontWeight: 700, color: moment.text2, letterSpacing: 0.5 }}>
+          {moment.emoji} HOY IMPORTA · {moment.label.toUpperCase()}
+        </div>
+        <div className="frase-reveal" style={{ position: 'relative', fontFamily: "'Playfair Display', serif", fontWeight: 500, fontSize: 20, color: moment.text, marginTop: 8, lineHeight: 1.35 }}>
+          &ldquo;{frase.quote}&rdquo;
+        </div>
+        <div style={{ position: 'relative', display: 'flex', justifyContent: 'flex-end' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 12, background: moment.key === 'noche' ? '#fff' : '#2B2622', color: moment.key === 'noche' ? '#141A33' : '#fff', padding: '7px 16px', borderRadius: 999, fontSize: 12, fontWeight: 600 }}>
+            {state.devocionalReadKey === readKey ? 'Ver de nuevo' : 'Leer'} <ArrowRightIcon />
           </div>
         </div>
       </button>

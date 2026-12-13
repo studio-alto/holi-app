@@ -47,6 +47,11 @@ export function buildReminderSchedule(state) {
   if (state.notif.cats.water) {
     schedule.push({ type: 'water', time: state.waterReminderTime || '12:00', label: 'Agua' });
   }
+  if (state.notif.cats.diary) {
+    // "Hoy Importa": frase de la mañana y de la noche.
+    schedule.push({ type: 'frase', time: '08:00', label: 'manana' });
+    schedule.push({ type: 'frase', time: '20:30', label: 'noche' });
+  }
   if (state.notif.cats.exercise) {
     schedule.push({ type: 'exercise', time: state.exerciseReminderTime || '18:00', label: 'Ejercicio' });
   }

@@ -13,7 +13,7 @@ const NOTIF_CAT_DEFS = [
   { key: 'sun', label: 'Bloqueador solar', sub: 'Recordatorio para bloqueador' },
   { key: 'water', label: 'Agua', sub: 'Recordatorio para beber agua' },
   { key: 'exercise', label: 'Ejercicio', sub: 'Recordatorio para ejercicio' },
-  { key: 'diary', label: 'Momento de hoy', sub: 'Inspiración diaria' },
+  { key: 'diary', label: 'Frase del día', sub: 'Mañana 8:00 a.m. y noche 8:30 p.m.' },
 ];
 
 export function getNotifCats(notif) {
@@ -29,7 +29,7 @@ export function personalizeNotifCats(state) {
     sun: !!(state.obSkinOn && state.obSpfOn && state.obSpfReminder),
     water: false,
     exercise: !!(state.obExOn && state.obExReminders),
-    diary: false,
+    diary: true,
   };
 }
 

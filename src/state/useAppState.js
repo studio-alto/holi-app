@@ -133,8 +133,10 @@ export const defaultState = {
   },
 
   // Hoy Importa (devocional)
-  devocionalIdx: new Date().getDay(),
-  devocionalRead: false,
+  // La frase se elige por fecha y hora (utils/devocional.js); aquí solo se
+  // guarda cuál fue la última marcada como leída y las favoritas.
+  devocionalReadKey: null,
+  devocionalFavs: [],
 
   // Diario & emociones
   diary: {

@@ -10,6 +10,10 @@ const REMINDER_COPY = {
   sun: () => ({ title: '☀️ ¡Bloqueador solar!', body: 'No olvides tu SPF antes de salir.' }),
   water: () => ({ title: '💧 ¡Hora de hidratarte!', body: 'Un vaso de agua ahora te hace bien.' }),
   exercise: () => ({ title: '💪 ¡Hora de tu rutina!', body: 'No pierdas tu racha, cada set cuenta.' }),
+  frase: (item) =>
+    item.label === 'noche'
+      ? { title: '🌙 Tu frase de esta noche', body: 'Un momento de calma antes de dormir. Ábrela en Holí.' }
+      : { title: '☀️ Tu frase de hoy', body: 'Empieza el día con una intención bonita. Ábrela en Holí.' },
 };
 
 function corsHeaders() {
