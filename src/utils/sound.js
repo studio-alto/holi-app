@@ -18,6 +18,25 @@ export function setSoundSettings({ on, volume }) {
 // está en silencio, Holí no suena) y se mezcla con videos y música sin
 // pausarlos. Es a propósito: el modo silencio manda.
 
+function getCtx() {
+  if (typeof window === 'undefined') return null;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!audioCtx) {
+    // "ambient": respeta el modo silencio y se mezcla con otros audios.
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'ambient';
+    } catch {
+      /* sin soporte */
+    }
+    audioCtx = new Ctx();
+  }
+  // iOS suspende el contexto hasta un toque del usuario, y lo deja
+  // "interrupted" cada vez que la app pasa a segundo plano.
+  if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
 // iOS solo permite audio después de una interacción: lo "despertamos" con el
 // primer toque para que el primer sonido no se pierda.
 export function unlockAudioOnFirstTouch() {
