@@ -366,7 +366,7 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
             </div>
           </div>
           <div style={{ fontSize: 11.5, color: 'var(--text-3)', lineHeight: 1.5 }}>
-            De día suenan más brillantes y de noche más suaves. Suenan aunque el iPhone esté en silencio; para callarlos, apaga "Sonidos de la app". Las notificaciones usan el sonido del iPhone (se cambia en Ajustes → Notificaciones → Holí).
+            De día suenan más brillantes y de noche más suaves. Si tu iPhone está en modo silencio, Holí tampoco suena, y nunca pausa tus videos ni tu música. Las notificaciones usan el sonido del iPhone (se cambia en Ajustes → Notificaciones → Holí).
           </div>
         </Panel>
       )}

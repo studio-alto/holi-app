@@ -14,63 +14,9 @@ export function setSoundSettings({ on, volume }) {
   settings = { on: on !== false, volume: typeof volume === 'number' ? volume : 50 };
 }
 
-// iPhone: por defecto el audio web se silencia con el interruptor de
-// silencio. Con la sesión de audio en modo "playback" (Safari 17+) Holí
-// suena igual, como un video. Pero ese modo pausa otros videos o música, así
-// que solo se activa en el momento de sonar y se suelta unos segundos después.
-let releaseTimer;
-function setSession(type) {
-  try {
-    if (typeof navigator !== 'undefined' && navigator.audioSession && navigator.audioSession.type !== type) {
-      navigator.audioSession.type = type;
-    }
-  } catch {
-    /* navegador sin soporte */
-  }
-}
-function claimAudioForSound(ms = 2500) {
-  setSession('playback');
-  playSilentHtmlAudio();
-  clearTimeout(releaseTimer);
-  releaseTimer = setTimeout(() => setSession('auto'), ms);
-}
-
-// Respaldo para iOS más antiguos: reproducir un <audio> mudo una vez cambia
-// la sesión de audio a modo "reproducción" y el Web Audio deja de respetar
-// el interruptor de silencio.
-let silentEl;
-function playSilentHtmlAudio() {
-  try {
-    if (!silentEl) {
-      const rate = 8000, n = 800; // 0.1 s de silencio
-      const buf = new ArrayBuffer(44 + n);
-      const v = new DataView(buf);
-      const w = (o, str) => [...str].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
-      w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
-      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-      v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
-      w(36, 'data'); v.setUint32(40, n, true);
-      for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
-      silentEl = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
-      silentEl.setAttribute('playsinline', '');
-    }
-    const p = silentEl.play();
-    if (p && p.catch) p.catch(() => {});
-  } catch {
-    /* sin soporte */
-  }
-}
-
-function getCtx() {
-  if (typeof window === 'undefined') return null;
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return null;
-  audioCtx = audioCtx || new Ctx();
-  // iOS suspende el contexto hasta un toque del usuario, y lo deja
-  // "interrupted" cada vez que la app pasa a segundo plano.
-  if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
-  return audioCtx;
-}
+// iPhone: el audio web respeta el interruptor de silencio (si el celular
+// está en silencio, Holí no suena) y se mezcla con videos y música sin
+// pausarlos. Es a propósito: el modo silencio manda.
 
 // iOS solo permite audio después de una interacción: lo "despertamos" con el
 // primer toque para que el primer sonido no se pierda.
@@ -163,7 +109,6 @@ export function playSound(kind = 'success', opts = {}) {
   const pattern = PATTERNS[kind] || PATTERNS.success;
 
   try {
-    claimAudioForSound();
     const ctx = getCtx();
     if (!ctx) return;
     const night = opts.night ?? isNight();
