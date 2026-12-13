@@ -19,8 +19,9 @@ function getCtx() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return null;
   audioCtx = audioCtx || new Ctx();
-  // iOS suspende el contexto hasta un toque del usuario.
-  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  // iOS suspende el contexto hasta un toque del usuario, y lo deja
+  // "interrupted" cada vez que la app pasa a segundo plano.
+  if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
   return audioCtx;
 }
 
@@ -28,20 +29,21 @@ function getCtx() {
 // primer toque para que el primer sonido no se pierda.
 export function unlockAudioOnFirstTouch() {
   if (typeof window === 'undefined') return;
+  // No solo el primer toque: iOS vuelve a bloquear el audio cada vez que la
+  // app sale a segundo plano, así que lo reactivamos en cualquier toque.
   const unlock = () => {
+    if (audioCtx && audioCtx.state === 'running') return;
     const ctx = getCtx();
-    if (ctx) {
-      const buf = ctx.createBuffer(1, 1, 22050);
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.connect(ctx.destination);
-      src.start(0);
-    }
-    window.removeEventListener('touchend', unlock);
-    window.removeEventListener('click', unlock);
+    if (!ctx) return;
+    const buf = ctx.createBuffer(1, 1, 22050);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.start(0);
   };
-  window.addEventListener('touchend', unlock, { once: true });
-  window.addEventListener('click', unlock, { once: true });
+  window.addEventListener('touchstart', unlock, { passive: true });
+  window.addEventListener('touchend', unlock, { passive: true });
+  window.addEventListener('click', unlock);
 }
 
 function isNight() {
