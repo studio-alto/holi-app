@@ -13,7 +13,7 @@ export function useDevocionalActions(update, addToast) {
       return { devocionalFavs: isFav ? favs.filter((f) => f !== id) : [id, ...favs.filter((f) => f !== id)] };
     });
     if (!isFav) playSound('tap');
-    addToast(isFav ? 'Quitada de favoritas' : '♡ Guardada en favoritas');
+    addToast(isFav ? 'Quitada de favoritas' : '✓ Guardada en favoritas');
   };
 
   return { markDevocionalRead, toggleFav };

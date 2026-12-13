@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import FixedOverlayLayer from '../shared/FixedOverlayLayer';
+import { CloseIcon } from '../icons/Icons';
 
 const inputStyle = {
   width: '100%', padding: '12px 14px', borderRadius: 14, border: '0.5px solid var(--border)', fontSize: 16,
@@ -55,7 +56,7 @@ export default function RoutineEditor({ routine, canDelete, onSave, onDelete, on
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
             <button onClick={onCancel} style={{ background: 'none', border: 'none', color: 'var(--text-2)', fontSize: 14, cursor: 'pointer', padding: 0 }}>Cancelar</button>
             <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{routine ? 'Editar rutina' : 'Nueva rutina'}</div>
-            <button onClick={save} disabled={!canSave} style={{ background: 'none', border: 'none', color: canSave ? '#4f9a66' : 'var(--text-3)', fontSize: 14, fontWeight: 700, cursor: canSave ? 'pointer' : 'default', padding: 0 }}>Guardar</button>
+            <button onClick={save} disabled={!canSave} style={{ background: 'none', border: 'none', color: canSave ? '#5c8a68' : 'var(--text-3)', fontSize: 14, fontWeight: 700, cursor: canSave ? 'pointer' : 'default', padding: 0 }}>Guardar</button>
           </div>
 
           <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginBottom: 8 }}>Nombre</div>
@@ -75,7 +76,7 @@ export default function RoutineEditor({ routine, canDelete, onSave, onDelete, on
                     style={{ ...inputStyle, padding: '10px 12px', borderRadius: 12, background: 'var(--surface2)' }}
                   />
                   {exercises.length > 1 && (
-                    <button aria-label={`Quitar ejercicio ${i + 1}`} onClick={() => setExercises((l) => l.filter((_, j) => j !== i))} style={{ width: 32, height: 32, flex: 'none', borderRadius: '50%', border: '1px solid var(--border)', background: 'transparent', color: '#b8624f', fontSize: 15, cursor: 'pointer' }}>×</button>
+                    <button aria-label={`Quitar ejercicio ${i + 1}`} onClick={() => setExercises((l) => l.filter((_, j) => j !== i))} style={{ width: 32, height: 32, flex: 'none', borderRadius: '50%', border: '1px solid var(--border)', background: 'transparent', color: 'var(--rose-dark)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}><CloseIcon size={14} /></button>
                   )}
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
@@ -96,10 +97,10 @@ export default function RoutineEditor({ routine, canDelete, onSave, onDelete, on
               {confirmDelete ? (
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button onClick={() => setConfirmDelete(false)} style={{ flex: 1, padding: 11, borderRadius: 999, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', fontSize: 13, cursor: 'pointer' }}>No, conservar</button>
-                  <button onClick={onDelete} style={{ flex: 1, padding: 11, borderRadius: 999, border: 'none', background: '#b8624f', color: '#fff', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Sí, eliminar</button>
+                  <button onClick={onDelete} style={{ flex: 1, padding: 11, borderRadius: 999, border: 'none', background: 'var(--rose-dark)', color: '#fff', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Sí, eliminar</button>
                 </div>
               ) : (
-                <button onClick={() => setConfirmDelete(true)} style={{ width: '100%', padding: 11, borderRadius: 999, border: '1px solid var(--border)', background: 'transparent', color: '#b8624f', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+                <button onClick={() => setConfirmDelete(true)} style={{ width: '100%', padding: 11, borderRadius: 999, border: '1px solid var(--border)', background: 'transparent', color: 'var(--rose-dark)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
                   Eliminar rutina
                 </button>
               )}

@@ -40,8 +40,8 @@ export function computeWeekly(state, now = new Date()) {
   const best = days.reduce((b, d) => (d.score > (b ? b.score : 0) ? d : b), null);
 
   let message;
-  if (cur.activeDays === 7) message = '¡Siete de siete! Te cuidaste todos los días 💙';
-  else if (cur.activeDays >= 6) message = 'Una semana preciosa. Te cuidaste casi todos los días 💙';
+  if (cur.activeDays === 7) message = '¡Siete de siete! Te cuidaste todos los días';
+  else if (cur.activeDays >= 6) message = 'Una semana preciosa. Te cuidaste casi todos los días';
   else if (cur.activeDays >= 4) message = 'Vas muy bien. La constancia se está volviendo hábito.';
   else if (cur.activeDays >= 1) message = 'Cada día cuenta. Esta semana es una nueva oportunidad.';
   else message = 'Esta semana empieza contigo. Un pequeño paso hoy ya es un buen comienzo.';

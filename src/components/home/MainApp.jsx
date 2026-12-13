@@ -70,7 +70,7 @@ export default function MainApp({ state: rawState, update, addToast, resetState 
     } else if (state.streak > last && STREAK_MILESTONES.includes(state.streak)) {
       update({ lastCelebratedStreak: state.streak });
       playSound('goal');
-      addToast(`🔥 ¡${state.streak} días seguidos cuidándote!`);
+      addToast(`¡${state.streak} días seguidos cuidándote!`);
     }
   }, [state.streak, rawState.lastCelebratedStreak, update, addToast]);
 

@@ -1,4 +1,4 @@
-import { BackIcon, BarChartIcon, DropIcon, PillIcon, SkinIcon, ExerciseIcon, FlameStreakIcon, CrownIcon, StarIcon } from '../icons/Icons';
+import { BackIcon, BarChartIcon, DropIcon, PillIcon, SkinIcon, ExerciseIcon, FlameStreakIcon, CrownIcon, StarIcon, ChevronRightIcon } from '../icons/Icons';
 import RingProgress from '../shared/RingProgress';
 import { computeProgressDerived } from '../../utils/progress';
 import { computeWeekly } from '../../utils/weekly';
@@ -49,13 +49,16 @@ export default function ProgresoScreen({ state, onNavigate }) {
 
       <button
         onClick={() => onNavigate('semana')}
-        style={{ textAlign: 'left', border: 'none', borderRadius: 18, padding: '14px 16px', cursor: 'pointer', background: 'linear-gradient(140deg,#91C2F4 0%,#3788D3 100%)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, boxShadow: '0 6px 18px rgba(55,136,211,0.25)' }}
+        style={{ textAlign: 'left', background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: '14px 16px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, color: 'var(--text)' }}
       >
-        <span>
-          <span style={{ display: 'block', fontSize: 14.5, fontWeight: 700 }}>📊 Tu semana</span>
-          <span style={{ display: 'block', fontSize: 12, opacity: 0.9, marginTop: 2 }}>{activeDays} de 7 días cuidándote · ver resumen</span>
+        <span style={{ width: 38, height: 38, borderRadius: '50%', background: '#C9E4F0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <BarChartIcon size={19} color="#1B5C7A" />
         </span>
-        <span style={{ fontSize: 20, opacity: 0.9 }}>›</span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>Tu semana</span>
+          <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)', marginTop: 1 }}>{activeDays} de 7 días cuidándote · ver resumen</span>
+        </span>
+        <ChevronRightIcon size={18} color="var(--text-3)" />
       </button>
 
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>

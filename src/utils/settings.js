@@ -19,8 +19,8 @@ const NOTIF_CAT_DEFS = [
     label: 'Frase del día',
     sub: 'Tu frase de la mañana y de la noche',
     times: (s) => [
-      { field: 'fraseMorningTime', label: '☀️ Mañana', value: s.fraseMorningTime || '08:00' },
-      { field: 'fraseNightTime', label: '🌙 Noche', value: s.fraseNightTime || '20:30' },
+      { field: 'fraseMorningTime', label: 'Mañana', icon: 'manana', value: s.fraseMorningTime || '08:00' },
+      { field: 'fraseNightTime', label: 'Noche', icon: 'noche', value: s.fraseNightTime || '20:30' },
     ],
   },
   { key: 'weekly', label: 'Resumen semanal', sub: 'Los domingos, cómo te fue en la semana', times: (s) => [{ field: 'weeklyTime', label: 'Domingo', value: s.weeklyTime || '19:00' }] },

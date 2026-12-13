@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BackIcon } from '../icons/Icons';
+import { BackIcon, MomentIcon, CheckIcon } from '../icons/Icons';
 import { useFraseActual, findFrase, momentOfFrase } from '../../utils/devocional';
 import { useDevocionalActions } from '../../state/useDevocionalActions';
 import { shareFrase } from '../../utils/shareFrase';
@@ -24,12 +24,12 @@ function ResumenDelDia({ state }) {
 
   return (
     <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: '16px 18px' }}>
-      <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 0.5, color: 'var(--text-3)' }}>🌙 TU DÍA</div>
+      <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 0.5, color: 'var(--text-3)' }}><MomentIcon moment="noche" size={12} />TU DÍA</div>
       <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 17, color: 'var(--text)', marginTop: 4 }}>{msg}</div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 12 }}>
         {items.map((i) => (
           <div key={i.label} style={{ background: i.ok ? '#EAF6EE' : 'var(--surface2)', borderRadius: 12, padding: '9px 11px' }}>
-            <div style={{ fontSize: 11, color: 'var(--text-3)' }}>{i.ok ? '✓ ' : ''}{i.label}</div>
+            <div style={{ fontSize: 11, color: 'var(--text-3)' }}>{i.ok && <span style={{ display: 'inline-flex', verticalAlign: '-2px', marginRight: 3 }}><CheckIcon size={11} color="var(--sage)" /></span>}{i.label}</div>
             <div style={{ fontSize: 13, fontWeight: 600, color: i.ok ? '#3f6950' : 'var(--text)', marginTop: 2 }}>{i.value}</div>
           </div>
         ))}
@@ -111,7 +111,7 @@ function FraseCard({ frase, moment, date, isFav, onFav, onShare }) {
 
       <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: 0.6, color: moment.text2 }}>
-          {moment.emoji} {moment.greeting.toUpperCase()}
+          <MomentIcon moment={moment.key} />{moment.greeting.toUpperCase()}
         </div>
         <div style={{ fontSize: 11.5, fontWeight: 500, color: moment.text2 }}>{date}</div>
       </div>
@@ -148,7 +148,7 @@ function FavoritasList({ favs, onOpen, onRemove }) {
   if (!favs.length) {
     return (
       <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: 26, textAlign: 'center', color: 'var(--text-2)', fontSize: 14, lineHeight: 1.6 }}>
-        <div style={{ fontSize: 28 }}>♡</div>
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 6 }}><HeartIcon size={28} color="var(--text-3)" /></div>
         Aún no tienes favoritas.
         <br />
         Toca <b>Guardar</b> en una frase que te inspire para tenerla siempre aquí.
@@ -164,7 +164,7 @@ function FavoritasList({ favs, onOpen, onRemove }) {
           <div key={f.id} style={{ position: 'relative', overflow: 'hidden', background: m.bg, borderRadius: 18, padding: '16px 16px 14px', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
             {m.key === 'noche' && <Stars count={10} />}
             <button onClick={() => onOpen(f.id)} style={{ position: 'relative', flex: 1, textAlign: 'left', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
-              <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: 0.5, color: m.text2 }}>{m.emoji} {m.label.toUpperCase()}</div>
+              <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: 0.5, color: m.text2 }}><MomentIcon moment={m.key} size={12} />{m.label.toUpperCase()}</div>
               <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 17, lineHeight: 1.35, color: m.text, marginTop: 4 }}>{f.quote}</div>
             </button>
             <button onClick={() => onRemove(f.id)} aria-label="Quitar de favoritas" style={{ position: 'relative', background: m.chipBg, border: 'none', borderRadius: '50%', width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
@@ -228,8 +228,8 @@ export default function DevocionalScreen({ state, update, addToast, onNavigate }
 
       {!openId && (
         <div style={{ display: 'flex', background: 'var(--surface2)', borderRadius: 999, padding: 4 }}>
-          {tabBtn('hoy', `${actual.moment.emoji} Frase de hoy`)}
-          {tabBtn('favs', `♡ Favoritas${favs.length ? ` (${favs.length})` : ''}`)}
+          {tabBtn('hoy', <><MomentIcon moment={actual.moment.key} />Frase de hoy</>)}
+          {tabBtn('favs', <><span style={{ display: 'inline-flex', verticalAlign: '-3px', marginRight: 5 }}><HeartIcon size={14} /></span>Favoritas{favs.length ? ` (${favs.length})` : ''}</>)}
         </div>
       )}
 
@@ -255,10 +255,10 @@ export default function DevocionalScreen({ state, update, addToast, onNavigate }
                 disabled={isRead}
                 style={{ padding: 15, background: isRead ? 'var(--surface2)' : actual.moment.key === 'noche' ? 'linear-gradient(90deg,#28305E,#5A5AA0)' : 'linear-gradient(90deg,#91C2F4,#3788D3)', color: isRead ? 'var(--text-3)' : '#fff', border: 'none', borderRadius: 999, fontWeight: 500, cursor: isRead ? 'default' : 'pointer' }}
               >
-                {isRead ? '✓ Completada' : 'Marcar como leída'}
+                {isRead ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><CheckIcon size={15} color="currentColor" />Completada</span> : 'Marcar como leída'}
               </button>
               <div style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-3)' }}>
-                {actual.moment.key === 'manana' ? '🌙 A las 6 p.m. llega tu frase de la noche' : '☀️ Mañana a las 5 a.m. llega una frase nueva'}
+                {actual.moment.key === 'manana' ? <><MomentIcon moment="noche" size={12} />A las 6 p.m. llega tu frase de la noche</> : <><MomentIcon moment="manana" size={12} />Mañana a las 5 a.m. llega una frase nueva</>}
               </div>
             </>
           )}

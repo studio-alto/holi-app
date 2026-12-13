@@ -74,7 +74,7 @@ export function computeMoodTrends(state, now = new Date()) {
     d.setDate(first.getDate() + i);
     const future = d > today;
     const mood = byDay[d.getTime()] || null;
-    return { key: d.getTime(), day: d.getDate(), future, isToday: d.getTime() === today.getTime(), mood, color: mood ? MOOD_COLOR_MAP[mood].c : null };
+    return { key: d.getTime(), day: d.getDate(), future, isToday: d.getTime() === today.getTime(), mood, color: mood ? MOOD_COLOR_MAP[mood].c : null, bg: mood ? MOOD_COLOR_MAP[mood].bg : null };
   });
 
   const counts = MOODS.map((m) => ({ ...m, count: cells.filter((c) => c.mood === m.emoji).length, color: MOOD_COLOR_MAP[m.emoji].c }));

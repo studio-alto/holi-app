@@ -1,4 +1,4 @@
-import { BackIcon, PillIcon } from '../icons/Icons';
+import { BackIcon, PillIcon, CheckIcon, CloseIcon } from '../icons/Icons';
 import { useMedsActions } from '../../state/useMedsActions';
 import { formatTime12h, getNextDose, dosesToday, scheduleLabel, WEEKDAY_NAMES } from '../../utils/medSchedule';
 
@@ -16,9 +16,9 @@ function DoseToggles({ med, onToggle }) {
         role="checkbox"
         aria-checked={d.taken}
         onClick={() => onToggle(med.id, d.time)}
-        style={{ width: 26, height: 26, flex: 'none', borderRadius: '50%', border: `1.5px solid ${d.taken ? 'var(--violet)' : 'var(--border)'}`, background: d.taken ? 'var(--violet)' : 'transparent', color: '#fff', fontSize: 13, cursor: 'pointer' }}
+        style={{ width: 26, height: 26, flex: 'none', borderRadius: '50%', border: `1.5px solid ${d.taken ? 'var(--violet)' : 'var(--border)'}`, background: d.taken ? 'var(--violet)' : 'transparent', color: '#fff', fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
       >
-        {d.taken ? '✓' : ''}
+        {d.taken && <CheckIcon size={14} />}
       </button>
     );
   }
@@ -31,9 +31,9 @@ function DoseToggles({ med, onToggle }) {
           aria-checked={d.taken}
           aria-label={`Toma de las ${formatTime12h(d.time)}`}
           onClick={() => onToggle(med.id, d.time)}
-          style={{ padding: '5px 10px', borderRadius: 999, border: `1.5px solid ${d.taken ? 'var(--violet)' : 'var(--border)'}`, background: d.taken ? 'var(--violet)' : 'transparent', color: d.taken ? '#fff' : 'var(--text-2)', fontSize: 11.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
+          style={{ padding: '5px 10px', borderRadius: 999, border: `1.5px solid ${d.taken ? 'var(--violet)' : 'var(--border)'}`, background: d.taken ? 'var(--violet)' : 'transparent', color: d.taken ? '#fff' : 'var(--text-2)', fontSize: 11.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 4 }}
         >
-          {d.taken ? '✓ ' : ''}{formatTime12h(d.time)}
+          {d.taken && <CheckIcon size={12} />}{formatTime12h(d.time)}
         </button>
       ))}
     </div>
@@ -129,9 +129,9 @@ export default function MedsScreen({ state, update, addToast, onNavigate }) {
             <button
               aria-label="Eliminar medicamento"
               onClick={() => removeMed(m.id)}
-              style={{ width: 32, height: 32, flex: 'none', borderRadius: '50%', border: 'none', background: '#c0392b', color: '#fff', fontSize: 15, cursor: 'pointer', opacity: 0.8 }}
+              style={{ width: 32, height: 32, flex: 'none', borderRadius: '50%', border: 'none', background: 'var(--rose-dark)', color: '#fff', fontSize: 15, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
             >
-              ✕
+              <CloseIcon size={14} />
             </button>
           ) : (
             <DoseToggles med={m} onToggle={toggleMedTaken} />

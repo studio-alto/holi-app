@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { playSound } from '../../utils/sound';
-import { DropIcon, BackIcon } from '../icons/Icons';
+import { DropIcon, BackIcon, CloseIcon, PencilIcon } from '../icons/Icons';
 import { waterMood, buildWaterHistory } from '../../utils/water';
 
 const DEFAULT_PRESETS = [250, 500, 750];
@@ -146,13 +146,13 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
           <div style={{ marginLeft: 'auto', fontSize: 15, fontWeight: 700, color: '#1B5C7A' }}>{waterPct}%</div>
         </div>
         <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 4, marginTop: 12, overflow: 'hidden' }}>
-          <div style={{ height: '100%', width: `${waterPct}%`, background: 'linear-gradient(90deg,#9ccbe0,#1B5C7A)', borderRadius: 4, transition: 'width .4s ease' }} />
+          <div style={{ height: '100%', width: `${waterPct}%`, background: 'linear-gradient(90deg,#a9d3ea,#4c85ab)', borderRadius: 4, transition: 'width .4s ease' }} />
         </div>
         <div style={{ fontSize: 13, color: '#8A8F8C', marginTop: 10, lineHeight: 1.5 }}>
           {waterTodayMl >= waterGoalMl
             ? `¡Meta cumplida! ${msg === '¡Meta cumplida! Sigue así' ? 'Sigue así.' : ''}`
             : `Te faltan ${fmtMl(waterGoalMl - waterTodayMl)} para tu meta${glassesLeft === 1 ? ' (un vaso)' : glassesLeft > 1 ? ` (unos ${glassesLeft} vasos)` : ''}.`}{' '}
-          <button onClick={() => { setGoalDraft(String(waterGoalMl)); setGoalOpen((o) => !o); }} style={{ background: 'none', border: 'none', padding: 0, color: '#3788D3', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+          <button onClick={() => { setGoalDraft(String(waterGoalMl)); setGoalOpen((o) => !o); }} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--water-dark)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
             Cambiar meta
           </button>
         </div>
@@ -188,7 +188,7 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ fontSize: 12.5, fontWeight: 600, color: '#8A8F8C', letterSpacing: 0.3 }}>¿CUÁNTO TOMASTE?</div>
-        <button onClick={() => setEditPresets((v) => !v)} style={{ background: 'none', border: 'none', padding: 0, color: '#3788D3', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
+        <button onClick={() => setEditPresets((v) => !v)} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--water-dark)', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
           {editPresets ? 'Listo' : 'Editar'}
         </button>
       </div>
@@ -203,13 +203,13 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
               style={chip(selected && !editPresets)}
             >
               {fmtMl(amount)}
-              {editPresets && presets.length > 1 && <span style={{ color: '#b8624f', fontWeight: 700 }}>×</span>}
+              {editPresets && presets.length > 1 && <CloseIcon size={12} color="var(--rose-dark)" />}
             </button>
           );
         })}
         {!editPresets && (
           <button onClick={() => setCustomOpen((o) => !o)} style={chip(customOpen)}>
-            ✎ Otra
+            <PencilIcon size={13} /> Otra
           </button>
         )}
       </div>
@@ -257,7 +257,7 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
               <DropIcon size={15} color="#1B5C7A" strokeWidth={1.8} />
               <div style={{ flex: 1, fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>{fmtMl(e.ml)}</div>
               <div style={{ fontSize: 12, color: 'var(--text-3)' }}>{timeOf(e.ts)}</div>
-              <button onClick={() => removeEntry(e)} aria-label={`Quitar ${e.ml} ml`} style={{ width: 28, height: 28, borderRadius: '50%', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-3)', fontSize: 14, cursor: 'pointer', lineHeight: 1 }}>×</button>
+              <button onClick={() => removeEntry(e)} aria-label={`Quitar ${e.ml} ml`} style={{ width: 28, height: 28, borderRadius: '50%', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-3)', fontSize: 14, cursor: 'pointer', lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}><CloseIcon size={12} /></button>
             </div>
           ))}
           {earlierMl > 0 && (
@@ -265,7 +265,7 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
               <DropIcon size={15} color="#8A8F8C" strokeWidth={1.8} />
               <div style={{ flex: 1, fontSize: 14, fontWeight: 600, color: 'var(--text-2)' }}>{fmtMl(earlierMl)}</div>
               <div style={{ fontSize: 12, color: 'var(--text-3)' }}>antes</div>
-              <button onClick={removeEarlier} aria-label="Quitar lo registrado antes" style={{ width: 28, height: 28, borderRadius: '50%', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-3)', fontSize: 14, cursor: 'pointer', lineHeight: 1 }}>×</button>
+              <button onClick={removeEarlier} aria-label="Quitar lo registrado antes" style={{ width: 28, height: 28, borderRadius: '50%', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-3)', fontSize: 14, cursor: 'pointer', lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}><CloseIcon size={12} /></button>
             </div>
           )}
         </div>

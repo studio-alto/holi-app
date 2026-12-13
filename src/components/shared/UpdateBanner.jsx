@@ -16,8 +16,8 @@ export default function UpdateBanner({ onRefresh }) {
       >
         <div
           style={{
-            background: '#1a1a1a',
-            color: '#fff',
+            background: 'var(--ink)',
+            color: 'var(--on-ink)',
             borderRadius: 16,
             padding: '12px 14px',
             display: 'flex',
@@ -32,8 +32,8 @@ export default function UpdateBanner({ onRefresh }) {
           <button
             onClick={onRefresh}
             style={{
-              background: '#fff',
-              color: '#1a1a1a',
+              background: 'var(--on-ink)',
+              color: 'var(--ink)',
               border: 'none',
               borderRadius: 999,
               padding: '7px 14px',

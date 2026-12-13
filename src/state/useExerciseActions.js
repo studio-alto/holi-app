@@ -40,7 +40,7 @@ export function useExerciseActions(state, update, addToast) {
       return { routines };
     });
     playSound('goal');
-    addToast('✓ ¡Rutina completada! 💪');
+    addToast('✓ ¡Rutina completada!');
   };
 
   // Crear (id null) o editar una rutina. Conserva el avance de hoy de los

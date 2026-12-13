@@ -1,5 +1,5 @@
 import CategoryCard from './CategoryCard';
-import { DropIcon, PillIcon, ExerciseIcon, SkinIcon, ArrowRightIcon, SparkleIcon } from '../icons/Icons';
+import { DropIcon, PillIcon, ExerciseIcon, SkinIcon, ArrowRightIcon, SparkleIcon, MomentIcon } from '../icons/Icons';
 import { computeExerciseDerived } from '../../utils/exercise';
 import { computeSkinDerived } from '../../utils/skincare';
 import { useFraseActual } from '../../utils/devocional';
@@ -28,7 +28,7 @@ export default function Home({ state, onNavigate }) {
       >
         {moment.key === 'noche' ? <Stars count={14} /> : <SunGlow />}
         <div style={{ position: 'relative', fontSize: 11.5, fontWeight: 700, color: moment.text2, letterSpacing: 0.5 }}>
-          {moment.emoji} HOY IMPORTA · {moment.label.toUpperCase()}
+          <MomentIcon moment={moment.key} />HOY IMPORTA · {moment.label.toUpperCase()}
         </div>
         <div className="frase-reveal" style={{ position: 'relative', fontFamily: "'Playfair Display', serif", fontWeight: 500, fontSize: 20, color: moment.text, marginTop: 8, lineHeight: 1.35 }}>
           &ldquo;{frase.quote}&rdquo;

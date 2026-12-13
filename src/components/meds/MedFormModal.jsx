@@ -1,5 +1,6 @@
 import { MED_COLORS, MED_COLOR_GRADIENTS, MED_TYPE_OPTIONS, MED_FREQ_OPTIONS } from '../../data/medOptions';
 import FixedOverlayLayer from '../shared/FixedOverlayLayer';
+import { CloseIcon } from '../icons/Icons';
 import { medTimes, timesForFreq, WEEKDAYS, WEEKDAY_NAMES } from '../../utils/medSchedule';
 
 function SectionLabel({ children }) {
@@ -145,7 +146,7 @@ export default function MedFormModal({ title, form, onChange, onCancel, onSave }
                       style={{ flex: 1, minWidth: 0, padding: '11px 14px', borderRadius: 999, border: '0.5px solid var(--border)', fontSize: 16, background: auto ? 'var(--surface2)' : 'var(--field)', color: 'var(--text)' }}
                     />
                     {form.freq === 'Diario' && times.length > 1 && (
-                      <button aria-label={`Quitar toma ${i + 1}`} onClick={() => onChange({ ...form, times: times.filter((_, j) => j !== i) })} style={{ width: 32, height: 32, borderRadius: '50%', border: '1px solid var(--border)', background: 'transparent', color: '#b8624f', fontSize: 15, cursor: 'pointer', flex: 'none' }}>×</button>
+                      <button aria-label={`Quitar toma ${i + 1}`} onClick={() => onChange({ ...form, times: times.filter((_, j) => j !== i) })} style={{ width: 32, height: 32, borderRadius: '50%', border: '1px solid var(--border)', background: 'transparent', color: 'var(--rose-dark)', cursor: 'pointer', flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}><CloseIcon size={14} /></button>
                     )}
                   </div>
                 );

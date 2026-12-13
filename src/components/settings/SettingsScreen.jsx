@@ -9,6 +9,8 @@ import {
   SupportIcon,
   InfoIcon,
   ChevronDownIcon,
+  LockIcon,
+  MomentIcon,
 } from '../icons/Icons';
 import Switch from '../shared/Switch';
 import { getDndDayChips, getLegalItems, getNotifCats, exportStateAsCsv } from '../../utils/settings';
@@ -226,7 +228,7 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
           </div>
           <Divider />
           <div style={{ fontSize: 12, color: 'var(--text-2)', lineHeight: 1.55 }}>
-            🔒 Holí no tiene cuentas ni contraseñas: todo lo que registras se guarda solo en este celular. Haz una <b>copia de seguridad</b> en Configuración → General para no perderlo.
+            <span style={{ display: 'inline-flex', verticalAlign: '-2px', marginRight: 5 }}><LockIcon size={13} /></span>Holí no tiene cuentas ni contraseñas: todo lo que registras se guarda solo en este celular. Haz una <b>copia de seguridad</b> en Configuración → General para no perderlo.
           </div>
         </Panel>
       )}
@@ -242,8 +244,8 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
             </div>
             <Switch checked={state.notif.master} onChange={toggleMaster} ariaLabel="Activar notificaciones" />
           </div>
-          <div style={{ background: permState === 'granted' ? '#EAF6EE' : '#FFF6E8', border: `1px solid ${permState === 'granted' ? '#CBE7D4' : '#F3DDB5'}`, borderRadius: 14, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ fontSize: 12.5, lineHeight: 1.5, color: permState === 'granted' ? '#3f6950' : '#7a6120' }}>
+          <div style={{ background: permState === 'granted' ? 'var(--sage-light)' : 'var(--gold-light)', border: 'none', borderRadius: 14, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ fontSize: 12.5, lineHeight: 1.5, color: permState === 'granted' ? 'var(--sage-text)' : 'var(--gold-text)' }}>
               {permState === 'granted' && '✓ Este dispositivo puede recibir notificaciones, aunque Holí esté cerrada.'}
               {permState === 'granted' && syncInfo && (
                 <div style={{ marginTop: 4 }}>
@@ -314,7 +316,7 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
                 <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
                   {c.times.map((t) => (
                     <label key={t.field} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-2)', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 999, padding: '4px 6px 4px 12px' }}>
-                      {t.label}
+                      {t.icon && <MomentIcon moment={t.icon} size={12} />}{t.label}
                       <input
                         type="time"
                         aria-label={`${c.label}: ${t.label}`}
@@ -375,18 +377,18 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
       <AccordionButton icon={<GearIcon />} label="General" open={so.general} onClick={() => toggleSec('general')} />
       {so.general && (
         <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, overflow: 'hidden' }}>
-          <SubAccordionRow label="Copia de seguridad" badge={backupStale ? <span style={{ width: 7, height: 7, borderRadius: 99, background: '#E8A23B', display: 'inline-block' }} /> : null} open={gs.backup} onToggle={() => toggleSub('backup')}>
+          <SubAccordionRow label="Copia de seguridad" badge={backupStale ? <span style={{ width: 7, height: 7, borderRadius: 99, background: 'var(--gold)', display: 'inline-block' }} /> : null} open={gs.backup} onToggle={() => toggleSub('backup')}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ fontSize: 12, color: 'var(--text-2)', lineHeight: 1.55 }}>
                 Guarda todos tus datos en un archivo para recuperarlos si borras la app o cambias de celular.
                 <br />
-                <span style={{ color: backupStale ? '#b07a1f' : 'var(--text-3)' }}>
+                <span style={{ color: backupStale ? 'var(--gold-text)' : 'var(--text-3)' }}>
                   {state.lastBackupAt ? `Última copia: ${new Date(state.lastBackupAt).toLocaleDateString('es', { day: 'numeric', month: 'long' })}` : 'Aún no has hecho ninguna copia.'}
                 </span>
               </div>
               {pendingRestore ? (
-                <div style={{ background: '#FFF6E8', border: '1px solid #F3DDB5', borderRadius: 14, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <div style={{ fontSize: 12.5, color: '#7a6120', lineHeight: 1.5 }}>
+                <div style={{ background: 'var(--gold-light)', border: 'none', borderRadius: 14, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ fontSize: 12.5, color: 'var(--gold-text)', lineHeight: 1.5 }}>
                     ¿Restaurar la copia{pendingRestore.createdAt ? ` del ${new Date(pendingRestore.createdAt).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}? Reemplazará los datos que tienes ahora en este celular.
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
@@ -419,7 +421,7 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
           </SubAccordionRow>
           <div>
             <button onClick={() => toggleSub('delete')} style={{ width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: '15px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}>
-              <span style={{ fontSize: 13.5, fontWeight: 600, color: '#b8624f' }}>Borrar datos locales</span>
+              <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--rose-dark)' }}>Borrar datos locales</span>
               <span style={{ color: 'var(--text-3)', display: 'flex', transform: gs.delete ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}>
                 <ChevronDownIcon size={14} />
               </span>
@@ -427,7 +429,7 @@ export default function SettingsScreen({ state, update, addToast, onNavigate, re
             {gs.delete && (
               <div style={{ padding: '0 16px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ fontSize: 11.5, color: 'var(--text-3)' }}>Esta acción no se puede revertir.</div>
-                <button onClick={deleteLocalData} style={{ textAlign: 'left', padding: 10, background: 'none', border: '1px solid var(--border)', color: '#b8624f', borderRadius: 999, fontSize: 12.5, fontWeight: 500, cursor: 'pointer' }}>
+                <button onClick={deleteLocalData} style={{ textAlign: 'left', padding: 10, background: 'none', border: '1px solid var(--border)', color: 'var(--rose-dark)', borderRadius: 999, fontSize: 12.5, fontWeight: 500, cursor: 'pointer' }}>
                   Borrar datos locales
                 </button>
               </div>

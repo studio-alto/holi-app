@@ -1,6 +1,6 @@
 import { playSound } from '../../utils/sound';
 import { useEffect, useRef, useState } from 'react';
-import { BackIcon, SkinIcon, SunIcon, MoonIcon } from '../icons/Icons';
+import { BackIcon, SkinIcon, SunIcon, MoonIcon, TimerIcon, CloseIcon } from '../icons/Icons';
 import { computeSkinDerived } from '../../utils/skincare';
 
 const TIMER_PRESETS = [30, 60, 90, 120];
@@ -61,7 +61,7 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
         clearTimerInterval();
         setTimerRunning(false);
         playSound('timer');
-        addToast?.('✓ Tiempo de espera completado ⏱️');
+        addToast?.('✓ Tiempo de espera completado');
       }
     }, 1000);
   };
@@ -189,9 +189,9 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
           <button
             aria-label="Eliminar paso"
             onClick={() => removeSkinStep(s.id)}
-            style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 13, cursor: 'pointer', borderRadius: 999 }}
+            style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 13, cursor: 'pointer', borderRadius: 999, display: 'flex', alignItems: 'center', padding: 6 }}
           >
-            ✕
+            <CloseIcon size={14} />
           </button>
         </div>
       ))}
@@ -213,7 +213,7 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
       </div>
 
       <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 20, padding: 18, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-2)' }}>⏱️ Cronómetro entre pasos</div>
+        <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-2)', display: 'flex', alignItems: 'center', gap: 6 }}><TimerIcon size={15} /> Cronómetro entre pasos</div>
         <div style={{ fontSize: 36, fontWeight: 700, color: 'var(--text)', fontVariantNumeric: 'tabular-nums' }}>{formatTimer(timerRemaining)}</div>
 
         <div style={{ display: 'flex', gap: 6 }}>

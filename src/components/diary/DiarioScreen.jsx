@@ -35,9 +35,9 @@ function MoodTrends({ state }) {
               title={c.mood || ''}
               style={{
                 aspectRatio: '1', borderRadius: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10.5, fontWeight: 600,
-                background: c.color || (c.future ? 'transparent' : 'var(--surface2)'),
-                color: c.color ? '#fff' : 'var(--text-3)',
-                border: c.isToday ? '2px solid var(--text)' : c.future ? '1px dashed var(--border)' : 'none',
+                background: c.bg || (c.future ? 'transparent' : 'var(--surface2)'),
+                color: c.color || 'var(--text-3)',
+                border: c.isToday ? `2px solid ${c.color || 'var(--text-2)'}` : c.future ? '1px dashed var(--border)' : c.color ? `1.5px solid ${c.color}` : 'none',
                 opacity: c.future ? 0.5 : 1,
               }}
             >

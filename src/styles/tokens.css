@@ -37,6 +37,7 @@ html,body{margin:0;padding:0;background:var(--bg);width:100%;max-width:100%}
   --grad-welcome:linear-gradient(165deg,#C8ECFB,#91C2F4);
 
   /* Botones principales (negros en claro, claros en oscuro) y campos */
+  --sage-light:#eaf3ed;--gold-light:#f7efe1;
   --ink:#141414;--on-ink:#ffffff;--field:#ffffff;--header-bg:#EEF1F0EB;
   color-scheme:light dark;
 }
@@ -50,6 +51,7 @@ html,body{margin:0;padding:0;background:var(--bg);width:100%;max-width:100%}
     --ink:#F2F3F2;--on-ink:#121415;--field:#222628;--header-bg:#0F1112EB;
     --violet-text:#b3a6e0;--sage-text:#9fd0b3;--gold-text:#e2c27e;--link:#8cbde3;
     --water-light:#1d2a33;--rose-light:#2e2220;
+    --sage-light:#1e2a23;--gold-light:#2c2619;
   }
 }
 

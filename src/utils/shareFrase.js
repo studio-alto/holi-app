@@ -77,7 +77,7 @@ export async function buildFraseImage(frase, moment) {
   // Etiqueta superior
   ctx.fillStyle = moment.text2;
   ctx.font = '500 36px Poppins, sans-serif';
-  ctx.fillText(`${moment.emoji}  HOY IMPORTA · ${moment.label.toUpperCase()}`, W / 2, 330);
+  ctx.fillText(`HOY IMPORTA · ${moment.label.toUpperCase()}`, W / 2, 330);
 
   // Comillas decorativas
   ctx.fillStyle = moment.accent;

@@ -47,7 +47,7 @@ export default function EjercicioScreen({ state, update, addToast, onNavigate })
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-2)' }}>ELEGIR RUTINA</div>
-        <button onClick={() => setEditing('new')} style={{ background: 'none', border: 'none', padding: 0, color: '#4f9a66', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>+ Crear rutina</button>
+        <button onClick={() => setEditing('new')} style={{ background: 'none', border: 'none', padding: 0, color: '#5c8a68', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>+ Crear rutina</button>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {routineCards.map((r) => (
@@ -55,7 +55,7 @@ export default function EjercicioScreen({ state, update, addToast, onNavigate })
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>{r.name}</div>
               <div style={{ fontSize: 12.5, color: 'var(--text-3)', marginTop: 2 }}>{r.desc}</div>
-              <button onClick={() => setEditing(r.id)} style={{ background: 'none', border: 'none', padding: 0, marginTop: 6, color: '#4f9a66', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Editar</button>
+              <button onClick={() => setEditing(r.id)} style={{ background: 'none', border: 'none', padding: 0, marginTop: 6, color: '#5c8a68', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Editar</button>
             </div>
             <button
               onClick={() => toggleRoutineSelection(r.id)}
@@ -113,7 +113,7 @@ export default function EjercicioScreen({ state, update, addToast, onNavigate })
                   cursor: ex.isDone ? 'default' : 'pointer',
                 }}
               >
-                {ex.isDone ? '✓' : 'Serie'}
+                {ex.isDone ? <CheckIcon size={14} color="currentColor" /> : 'Serie'}
               </button>
             </div>
           ))}
@@ -136,7 +136,7 @@ export default function EjercicioScreen({ state, update, addToast, onNavigate })
         disabled={allDone}
         style={{ padding: 15, background: allDone ? 'var(--surface2)' : 'var(--ink)', color: allDone ? 'var(--text-3)' : 'var(--on-ink)', border: 'none', borderRadius: 999, fontWeight: 500, cursor: allDone ? 'default' : 'pointer' }}
       >
-        {allDone ? 'Rutina(s) completada(s) ✓' : 'Completar rutina(s)'}
+        {allDone ? 'Rutina(s) completada(s)' : 'Completar rutina(s)'}
       </button>
       {editing && (
         <RoutineEditor

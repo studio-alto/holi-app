@@ -267,3 +267,55 @@ export function MoodIcon({ mood, size = 22, color = 'currentColor', strokeWidth 
     </svg>
   );
 }
+
+export function LockIcon({ size = 14, color = 'currentColor', strokeWidth = 1.8 }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+      <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" />
+    </svg>
+  );
+}
+
+export function TimerIcon({ size = 16, color = 'currentColor', strokeWidth = 1.8 }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="13.5" r="7.5" />
+      <path d="M12 9.5v4l2.5 1.5M9.5 2.5h5" />
+    </svg>
+  );
+}
+
+export function PencilIcon({ size = 14, color = 'currentColor', strokeWidth = 1.8 }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z" />
+    </svg>
+  );
+}
+
+export function CloseIcon({ size = 14, color = 'currentColor', strokeWidth = 2 }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}
+
+export function ChevronRightIcon({ size = 16, color = 'currentColor', strokeWidth = 2 }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+// Ícono del momento de la frase (mañana = sol, noche = luna), en lugar de emoji.
+export function MomentIcon({ moment, size = 13, color = 'currentColor' }) {
+  const Icon = moment === 'noche' ? MoonIcon : SunIcon;
+  return (
+    <span style={{ display: 'inline-flex', verticalAlign: '-2px', marginRight: 5 }}>
+      <Icon size={size} color={color} strokeWidth={2} />
+    </span>
+  );
+}

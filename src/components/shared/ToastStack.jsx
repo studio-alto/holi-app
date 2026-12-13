@@ -22,8 +22,8 @@ export default function ToastStack({ toasts }) {
           <div
             key={t.id}
             style={{
-              background: '#1a1a1a',
-              color: '#fff',
+              background: 'var(--ink)',
+              color: 'var(--on-ink)',
               fontSize: 13,
               fontWeight: 500,
               padding: '11px 18px',
