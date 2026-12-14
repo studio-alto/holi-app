@@ -22,6 +22,15 @@ function presetsOf(state) {
   return list.sort((a, b) => a - b);
 }
 
+// Botellas y termos (500 ml o más) se pueden registrar por partes.
+const BOTTLE_MIN = 500;
+const FRACTIONS = [
+  { v: 0.25, label: '¼' },
+  { v: 0.5, label: '½' },
+  { v: 0.75, label: '¾' },
+  { v: 1, label: 'Completo' },
+];
+
 const chip = (selected) => ({
   padding: '8px 14px',
   background: selected ? 'var(--ink)' : 'var(--surface)',
@@ -63,6 +72,7 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
   const [customMl, setCustomMl] = useState('');
   const [saveAsPreset, setSaveAsPreset] = useState(false);
   const [editPresets, setEditPresets] = useState(false);
+  const [fraction, setFraction] = useState(1);
   const [goalOpen, setGoalOpen] = useState(false);
   const [goalDraft, setGoalDraft] = useState(String(waterGoalMl));
 
@@ -82,7 +92,11 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
     return true;
   };
 
-  const drinkQuick = () => drink(state.waterQuickAmount);
+  const isBottle = state.waterQuickAmount >= BOTTLE_MIN;
+  const quickMl = isBottle ? Math.round(state.waterQuickAmount * fraction) : state.waterQuickAmount;
+  const drinkQuick = () => {
+    if (drink(quickMl)) setFraction(1);
+  };
 
   const addCustom = () => {
     const amount = Math.round(Number(customMl));
@@ -220,7 +234,7 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
           return (
             <button
               key={amount}
-              onClick={() => (editPresets ? removePreset(amount) : (setCustomOpen(false), update({ waterQuickAmount: amount })))}
+              onClick={() => (editPresets ? removePreset(amount) : (setCustomOpen(false), setFraction(1), update({ waterQuickAmount: amount })))}
               aria-label={editPresets ? `Quitar ${amount} ml` : `${amount} ml`}
               style={chip(selected && !editPresets)}
             >
@@ -263,12 +277,36 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
           </label>
         </div>
       ) : (
+        <>
+        {isBottle && (
+          <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 600, color: '#8A8F8C', letterSpacing: 0.3 }}>¿CUÁNTO DE {fmtMl(state.waterQuickAmount).toUpperCase()}?</div>
+            <div style={{ display: 'flex', gap: 6 }}>
+              {FRACTIONS.map((f) => {
+                const on = fraction === f.v;
+                return (
+                  <button
+                    key={f.v}
+                    onClick={() => setFraction(f.v)}
+                    aria-pressed={on}
+                    aria-label={f.v === 1 ? 'Completo' : `${f.label} (${fmtMl(Math.round(state.waterQuickAmount * f.v))})`}
+                    style={{ flex: f.v === 1 ? 1.6 : 1, minWidth: 0, padding: '8px 0', borderRadius: 14, cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600, fontSize: 13.5, lineHeight: 1.15, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, background: on ? '#C9E4F0' : 'var(--surface2)', color: on ? '#1B5C7A' : 'var(--text-2)', border: on ? '1px solid #4c85ab' : '1px solid var(--border)' }}
+                  >
+                    <span style={{ fontSize: f.v === 1 ? 13.5 : 15 }}>{f.v === 1 ? 'Completo' : f.v === 0.25 ? '1/4' : f.v === 0.5 ? '1/2' : '3/4'}</span>
+                    <span style={{ fontSize: 11, fontWeight: 500, opacity: 0.75 }}>{fmtMl(Math.round(state.waterQuickAmount * f.v))}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
         <button
           onClick={drinkQuick}
           style={{ padding: 15, background: 'var(--ink)', color: 'var(--on-ink)', border: 'none', borderRadius: 999, fontWeight: 600, fontSize: 14, cursor: 'pointer' }}
         >
-          ＋ Tomar {fmtMl(state.waterQuickAmount)}
+          ＋ Tomar {fmtMl(quickMl)}
         </button>
+        </>
       )}
 
       {(log.length > 0 || earlierMl > 0) && (
