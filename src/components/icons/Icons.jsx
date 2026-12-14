@@ -319,3 +319,11 @@ export function MomentIcon({ moment, size = 13, color = 'currentColor' }) {
     </span>
   );
 }
+
+export function TrashIcon({ size = 18, color = 'currentColor', strokeWidth = 1.8 }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.8 12a1.6 1.6 0 0 0 1.6 1.5h6.2a1.6 1.6 0 0 0 1.6-1.5l.8-12M10.3 11v5.5M13.7 11v5.5" />
+    </svg>
+  );
+}

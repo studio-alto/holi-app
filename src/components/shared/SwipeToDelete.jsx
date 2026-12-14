@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
+import { PencilIcon, TrashIcon } from '../icons/Icons';
 
-const BTN = 84; // ancho de cada botón que queda a la vista
+const BTN = 58; // espacio de cada botón circular que queda a la vista
+const CIRCLE = 44;
 const FULL = 0.6; // deslizar más de esto elimina directo
 
 // Fila que se desliza a la izquierda para mostrar "Editar" y "Eliminar".
@@ -12,7 +14,7 @@ export default function SwipeToDelete({ onDelete, onEdit, children, radius = 16 
   const start = useRef(null);
   const width = useRef(320);
   const base = useRef(0);
-  const open = onEdit ? BTN * 2 : BTN;
+  const open = (onEdit ? BTN * 2 : BTN) + 6;
 
   const onTouchStart = (e) => {
     const t = e.touches[0];
@@ -51,18 +53,18 @@ export default function SwipeToDelete({ onDelete, onEdit, children, radius = 16 
   const close = () => setDx(0);
   const isOpen = dx !== 0;
   const revealed = Math.max(open, -dx);
-  const btn = { border: 'none', color: '#fff', fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 };
+  const circle = { width: CIRCLE, height: CIRCLE, flex: 'none', borderRadius: '50%', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, transition: 'transform 0.18s ease', transform: isOpen ? 'scale(1)' : 'scale(0.6)' };
 
   return (
-    <div style={{ position: 'relative', borderRadius: radius, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: revealed, display: 'flex', borderRadius: radius, overflow: 'hidden' }} aria-hidden={!isOpen}>
+    <div style={{ position: 'relative', overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: revealed, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12, paddingRight: 4 }} aria-hidden={!isOpen}>
         {onEdit && (
-          <button tabIndex={isOpen ? 0 : -1} onClick={() => { close(); onEdit(); }} style={{ ...btn, width: BTN, flex: 'none', background: 'var(--sky-dark)' }}>
-            Editar
+          <button aria-label="Editar" tabIndex={isOpen ? 0 : -1} onClick={() => { close(); onEdit(); }} style={{ ...circle, background: '#C9E4F0', color: '#1B5C7A' }}>
+            <PencilIcon size={18} />
           </button>
         )}
-        <button tabIndex={isOpen ? 0 : -1} onClick={onDelete} style={{ ...btn, flex: 1, background: 'var(--rose-dark)' }}>
-          Eliminar
+        <button aria-label="Eliminar" tabIndex={isOpen ? 0 : -1} onClick={onDelete} style={{ ...circle, background: 'var(--rose-light)', color: 'var(--rose-dark)' }}>
+          <TrashIcon size={18} />
         </button>
       </div>
       <div
