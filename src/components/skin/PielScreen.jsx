@@ -2,6 +2,7 @@ import { playSound } from '../../utils/sound';
 import { useEffect, useRef, useState } from 'react';
 import { BackIcon, SkinIcon, SunIcon, MoonIcon, TimerIcon, CloseIcon } from '../icons/Icons';
 import { computeSkinDerived } from '../../utils/skincare';
+import SkinImport from './SkinImport';
 
 const TIMER_PRESETS = [30, 60, 90, 120];
 
@@ -18,6 +19,7 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
   const [timerRemaining, setTimerRemaining] = useState(60);
   const [timerRunning, setTimerRunning] = useState(false);
   const [customTimerInput, setCustomTimerInput] = useState('');
+  const [importOpen, setImportOpen] = useState(false);
   const intervalRef = useRef(null);
 
   useEffect(() => () => clearInterval(intervalRef.current), []);
@@ -107,6 +109,23 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
     });
   };
 
+  // Guarda la rutina importada: reemplaza o agrega sin repetir pasos.
+  const saveImported = (result, mode) => {
+    let n = Date.now();
+    const toSteps = (list) => list.map((st) => ({ id: n++, text: st.text, note: st.note, done: false }));
+    update((prev) => {
+      const merge = (current, incoming) => {
+        if (mode !== 'append') return toSteps(incoming);
+        const have = new Set(current.map((st) => st.text.toLowerCase()));
+        return [...current, ...toSteps(incoming.filter((st) => !have.has(st.text.toLowerCase())))];
+      };
+      return { skincare: { ...prev.skincare, am: merge(prev.skincare.am, result.am), pm: merge(prev.skincare.pm, result.pm) } };
+    });
+    setImportOpen(false);
+    playSound('success');
+    addToast?.('✓ Rutina organizada y guardada');
+  };
+
   const amActive = period === 'am';
 
   return (
@@ -164,7 +183,7 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
 
       {skinSteps.length === 0 && (
         <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 16, padding: '16px 14px', fontSize: 12.5, color: 'var(--text-3)', lineHeight: 1.5, textAlign: 'center' }}>
-          Tu rutina de {period === 'pm' ? 'noche' : 'mañana'} está vacía. Escribe abajo tu primer paso, por ejemplo “Limpiador” o “Hidratante”.
+          Tu rutina de {period === 'pm' ? 'noche' : 'mañana'} está vacía. Escribe abajo tu primer paso o importa tu rutina completa y Holí la ordena.
         </div>
       )}
 
@@ -211,6 +230,27 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
           Añadir
         </button>
       </div>
+
+      <button
+        onClick={() => setImportOpen(true)}
+        style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', background: 'var(--surface)', border: '1px dashed #E9AF6E', borderRadius: 16, padding: '12px 14px', cursor: 'pointer', color: 'var(--text)' }}
+      >
+        <span style={{ width: 34, height: 34, flex: 'none', borderRadius: '50%', background: '#F3E1CC', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <SkinIcon size={17} color="#8A5A24" strokeWidth={1.8} />
+        </span>
+        <span style={{ flex: 1 }}>
+          <span style={{ display: 'block', fontSize: 13.5, fontWeight: 700 }}>Importar mi rutina</span>
+          <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)' }}>Pega tus productos y Holí los ordena en mañana y noche</span>
+        </span>
+      </button>
+
+      {importOpen && (
+        <SkinImport
+          hasRoutine={state.skincare.am.length + state.skincare.pm.length > 0}
+          onSave={saveImported}
+          onCancel={() => setImportOpen(false)}
+        />
+      )}
 
       <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 20, padding: 18, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-2)', display: 'flex', alignItems: 'center', gap: 6 }}><TimerIcon size={15} /> Cronómetro entre pasos</div>
