@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import FixedOverlayLayer from '../shared/FixedOverlayLayer';
 import { CloseIcon, SunIcon, MoonIcon, InfoIcon } from '../icons/Icons';
 import { organizeSkinRoutine, DAY_NAMES } from '../../utils/skinImport';
@@ -49,12 +49,24 @@ export default function SkinImport({ hasRoutine, onSave, onCancel }) {
   const [result, setResult] = useState(null);
   const [mode, setMode] = useState(hasRoutine ? 'replace' : 'replace');
 
+  // En iPhone, leer el portapapeles muestra una burbuja "Pegar/Paste" que hay
+  // que tocar para confirmar. Se avisa con un texto; si se cierra la burbuja,
+  // se deja el cursor en el recuadro para pegar a mano.
+  const [pasteHint, setPasteHint] = useState('');
+  const taRef = useRef(null);
   const pasteFromClipboard = async () => {
+    setPasteHint('Toca la burbuja «Pegar» (o «Paste») que aparece para traer tu rutina.');
     try {
       const t = await navigator.clipboard.readText();
-      if (t) setText(t);
+      if (t && t.trim()) {
+        setText(t);
+        setPasteHint('');
+      } else {
+        setPasteHint('No hay texto copiado. Copia tu rutina primero y vuelve a intentar.');
+      }
     } catch {
-      /* iOS puede negarlo; la persona pega a mano */
+      taRef.current?.focus();
+      setPasteHint('Mantén presionado dentro del recuadro y elige «Pegar».');
     }
   };
 
@@ -80,9 +92,10 @@ export default function SkinImport({ hasRoutine, onSave, onCancel }) {
                 Pega o escribe tus productos, uno por renglón. Si los tienes separados en <b>Mañana</b> y <b>Noche</b>, Holí lo respeta; si no, los reparte y los ordena por ti.
               </div>
               <textarea
+                ref={taRef}
                 aria-label="Tu rutina de skincare"
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => { setText(e.target.value); setPasteHint(''); }}
                 placeholder={EXAMPLE}
                 rows={11}
                 style={{ width: '100%', padding: '12px 14px', borderRadius: 16, border: '0.5px solid var(--border)', fontSize: 16, background: 'var(--field)', color: 'var(--text)', fontFamily: 'inherit', resize: 'vertical', lineHeight: 1.5 }}
@@ -101,6 +114,9 @@ export default function SkinImport({ hasRoutine, onSave, onCancel }) {
                   Organizar mi rutina
                 </button>
               </div>
+              {pasteHint && (
+                <div style={{ marginTop: 8, fontSize: 12.5, color: '#8A5A24', background: '#F3E1CC', borderRadius: 12, padding: '8px 12px', lineHeight: 1.45 }}>{pasteHint}</div>
+              )}
             </>
           )}
 
