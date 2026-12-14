@@ -1,8 +1,9 @@
 import { playSound } from '../../utils/sound';
 import { useEffect, useRef, useState } from 'react';
-import { BackIcon, SkinIcon, SunIcon, MoonIcon, TimerIcon, CloseIcon, InfoIcon } from '../icons/Icons';
+import { BackIcon, SkinIcon, SunIcon, MoonIcon, TimerIcon, InfoIcon } from '../icons/Icons';
 import { computeSkinDerived } from '../../utils/skincare';
 import SkinImport from './SkinImport';
+import SwipeToDelete from '../shared/SwipeToDelete';
 
 const TIMER_PRESETS = [30, 60, 90, 120];
 
@@ -102,10 +103,29 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
     }));
   };
 
+  // Eliminar deja 6 segundos para deshacer.
+  const [undo, setUndo] = useState(null);
+  const undoTimer = useRef(null);
   const removeSkinStep = (id) => {
+    const list = state.skincare[period] || [];
+    const index = list.findIndex((st) => st.id === id);
+    if (index < 0) return;
+    setUndo({ step: list[index], index, period });
+    clearTimeout(undoTimer.current);
+    undoTimer.current = setTimeout(() => setUndo(null), 6000);
     update((prev) => ({
       skincare: { ...prev.skincare, [period]: prev.skincare[period].filter((st) => st.id !== id) },
     }));
+  };
+  const undoRemove = () => {
+    if (!undo) return;
+    update((prev) => {
+      const list = [...prev.skincare[undo.period]];
+      list.splice(Math.min(undo.index, list.length), 0, undo.step);
+      return { skincare: { ...prev.skincare, [undo.period]: list } };
+    });
+    clearTimeout(undoTimer.current);
+    setUndo(null);
   };
 
   const setNewStepText = (e) => update({ newStepText: e.target.value });
@@ -226,7 +246,8 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
       )}
 
       {skinSteps.map((s) => (
-        <div key={s.id} style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 16, padding: '13px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <SwipeToDelete key={s.id} onDelete={() => removeSkinStep(s.id)}>
+        <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 16, padding: '13px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
           <button
             aria-label="Marcar paso"
             role="checkbox"
@@ -244,15 +265,19 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
             <div style={{ fontSize: 14, color: 'var(--text)', fontWeight: 400 }}>{s.text}</div>
             <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 1 }}>{s.note}</div>
           </div>
-          <button
-            aria-label="Eliminar paso"
-            onClick={() => removeSkinStep(s.id)}
-            style={{ background: 'none', border: 'none', color: 'var(--text-3)', fontSize: 13, cursor: 'pointer', borderRadius: 999, display: 'flex', alignItems: 'center', padding: 6 }}
-          >
-            <CloseIcon size={14} />
-          </button>
         </div>
+        </SwipeToDelete>
       ))}
+
+      {skinSteps.length > 0 && !undo && (
+        <div style={{ textAlign: 'center', fontSize: 11.5, color: 'var(--text-3)', marginTop: -4 }}>Desliza un paso a la izquierda para eliminarlo</div>
+      )}
+      {undo && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, background: 'var(--ink)', color: 'var(--on-ink)', borderRadius: 14, padding: '10px 14px', fontSize: 13 }}>
+          <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Eliminaste «{undo.step.text}»</span>
+          <button onClick={undoRemove} style={{ flex: 'none', background: 'none', border: 'none', color: '#E9AF6E', fontWeight: 700, fontSize: 13, cursor: 'pointer', padding: 0 }}>Deshacer</button>
+        </div>
+      )}
 
       <div style={{ display: 'flex', gap: 8 }}>
         <input
