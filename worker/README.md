@@ -68,9 +68,9 @@ configurada de cada medicamento/recordatorio — aunque la app esté cerrada.
 
 ## Notas
 
-- El Cron Trigger corre cada minuto (`* * * * *` en `wrangler.toml`) para
-  que la hora programada (ej. "08:00") coincida exacto. Cloudflare permite
-  esto sin costo en el plan gratuito.
+- El Cron Trigger corre cada 2 minutos (`*/2 * * * *` en `wrangler.toml`).
+  No lo bajes a cada minuto: cada corrida lista las llaves de KV y el plan
+  gratuito permite 1.000 listados al día para toda la cuenta.
 - Si un envío responde 404/410 (la suscripción del navegador ya no existe,
   ej. el usuario desinstaló la PWA), el Worker borra esa entrada de KV solo.
 - Agua, Piel y Ejercicio usan una sola hora de recordatorio al día

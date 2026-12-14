@@ -4,10 +4,12 @@ compatibility_date = "2026-08-01"
 # @pushforge/builder uses node:crypto internally for VAPID signing.
 compatibility_flags = ["nodejs_compat"]
 
-# Runs every minute so scheduled reminders fire on the right HH:MM.
-# Cloudflare's free tier easily covers 1440 invocations/day.
+# Every 2 minutes, not every minute: each run lists the KV keys, and the free plan
+# allows 1,000 list operations a day (shared by the whole account) — every minute
+# was 1,440, so reminders stopped once the quota ran out. A reminder goes out at
+# most a minute late; the 15-minute catch-up window covers any skipped run.
 [triggers]
-crons = ["* * * * *"]
+crons = ["*/2 * * * *"]
 
 [[kv_namespaces]]
 binding = "HOLI_PUSH"
