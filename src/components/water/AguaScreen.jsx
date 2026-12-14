@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { playSound } from '../../utils/sound';
 import { DropIcon, BackIcon, CloseIcon, PencilIcon } from '../icons/Icons';
+import SwipeToDelete from '../shared/SwipeToDelete';
+import { useUndo, UndoBar, SwipeHint } from '../shared/UndoBar';
+import EditSheet from '../shared/EditSheet';
 import { waterMood, buildWaterHistory } from '../../utils/water';
 
 const DEFAULT_PRESETS = [250, 500, 750];
@@ -98,17 +101,36 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
     update({ waterPresets: next, waterQuickAmount: state.waterQuickAmount === ml ? next[0] : state.waterQuickAmount });
   };
 
+  const undo = useUndo();
+  const [editingEntry, setEditingEntry] = useState(null);
+
   const removeEntry = (entry) => {
     update((prev) => ({
       waterTodayMl: Math.max(0, prev.waterTodayMl - entry.ml),
       waterLog: (prev.waterLog || []).filter((e) => e.id !== entry.id),
     }));
-    addToast?.(`Se quitó ${fmtMl(entry.ml)}`);
+    undo.offer(fmtMl(entry.ml), () =>
+      update((prev) => ({
+        waterTodayMl: prev.waterTodayMl + entry.ml,
+        waterLog: [...(prev.waterLog || []), entry].sort((a, b) => a.ts - b.ts),
+      }))
+    );
+  };
+
+  const editEntry = ({ ml }) => {
+    const entry = editingEntry;
+    update((prev) => ({
+      waterTodayMl: Math.max(0, prev.waterTodayMl - entry.ml + ml),
+      waterLog: (prev.waterLog || []).map((e) => (e.id === entry.id ? { ...e, ml } : e)),
+    }));
+    setEditingEntry(null);
+    addToast?.(`✓ Cambiado a ${fmtMl(ml)}`);
   };
 
   const removeEarlier = () => {
-    update((prev) => ({ waterTodayMl: Math.max(0, prev.waterTodayMl - earlierMl) }));
-    addToast?.(`Se quitó ${fmtMl(earlierMl)}`);
+    const amount = earlierMl;
+    update((prev) => ({ waterTodayMl: Math.max(0, prev.waterTodayMl - amount) }));
+    undo.offer(fmtMl(amount), () => update((prev) => ({ waterTodayMl: prev.waterTodayMl + amount })));
   };
 
   const saveGoal = () => {
@@ -253,22 +275,34 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
         <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: '6px 16px' }}>
           <div style={{ fontSize: 12.5, fontWeight: 600, color: '#8A8F8C', letterSpacing: 0.3, padding: '8px 0 4px' }}>REGISTRO DE HOY</div>
           {[...log].reverse().map((e, i, arr) => (
-            <div key={e.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: i === arr.length - 1 && earlierMl === 0 ? 'none' : '0.5px solid var(--border)' }}>
-              <DropIcon size={15} color="#1B5C7A" strokeWidth={1.8} />
-              <div style={{ flex: 1, fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>{fmtMl(e.ml)}</div>
-              <div style={{ fontSize: 12, color: 'var(--text-3)' }}>{timeOf(e.ts)}</div>
-              <button onClick={() => removeEntry(e)} aria-label={`Quitar ${e.ml} ml`} style={{ width: 28, height: 28, borderRadius: '50%', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-3)', fontSize: 14, cursor: 'pointer', lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}><CloseIcon size={12} /></button>
-            </div>
+            <SwipeToDelete key={e.id} radius={0} onEdit={() => setEditingEntry(e)} onDelete={() => removeEntry(e)}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 0', background: 'var(--surface)', borderBottom: i === arr.length - 1 && earlierMl === 0 ? 'none' : '0.5px solid var(--border)' }}>
+                <DropIcon size={15} color="#1B5C7A" strokeWidth={1.8} />
+                <div style={{ flex: 1, fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>{fmtMl(e.ml)}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-3)' }}>{timeOf(e.ts)}</div>
+              </div>
+            </SwipeToDelete>
           ))}
           {earlierMl > 0 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0' }}>
-              <DropIcon size={15} color="#8A8F8C" strokeWidth={1.8} />
-              <div style={{ flex: 1, fontSize: 14, fontWeight: 600, color: 'var(--text-2)' }}>{fmtMl(earlierMl)}</div>
-              <div style={{ fontSize: 12, color: 'var(--text-3)' }}>antes</div>
-              <button onClick={removeEarlier} aria-label="Quitar lo registrado antes" style={{ width: 28, height: 28, borderRadius: '50%', border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-3)', fontSize: 14, cursor: 'pointer', lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}><CloseIcon size={12} /></button>
-            </div>
+            <SwipeToDelete radius={0} onDelete={removeEarlier}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 0', background: 'var(--surface)' }}>
+                <DropIcon size={15} color="#8A8F8C" strokeWidth={1.8} />
+                <div style={{ flex: 1, fontSize: 14, fontWeight: 600, color: 'var(--text-2)' }}>{fmtMl(earlierMl)}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-3)' }}>antes</div>
+              </div>
+            </SwipeToDelete>
           )}
+          {!undo.pending && <div style={{ padding: '6px 0 8px' }}><SwipeHint /></div>}
         </div>
+      )}
+      <UndoBar undo={undo} />
+      {editingEntry && (
+        <EditSheet
+          title="Editar registro"
+          fields={[{ key: 'ml', label: 'Cantidad (ml)', type: 'number', value: editingEntry.ml, min: 10, max: 3000, hint: 'Entre 10 y 3000 ml' }]}
+          onSave={editEntry}
+          onCancel={() => setEditingEntry(null)}
+        />
       )}
 
       <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: 16, display: 'flex', alignItems: 'center', gap: 16 }}>

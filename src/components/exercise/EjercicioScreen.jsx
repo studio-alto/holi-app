@@ -5,10 +5,32 @@ import { computeExerciseDerived } from '../../utils/exercise';
 import { useExerciseActions } from '../../state/useExerciseActions';
 import { useState } from 'react';
 import RoutineEditor from './RoutineEditor';
+import SwipeToDelete from '../shared/SwipeToDelete';
+import { useUndo, UndoBar, SwipeHint } from '../shared/UndoBar';
 
 export default function EjercicioScreen({ state, update, addToast, onNavigate }) {
   const { routineCards, activeRoutineBlocks, exWeekDaysCount, exWeekPct, exLongestStreak, exDoneCount, exTotalCount } = computeExerciseDerived(state);
   const { toggleRoutineSelection, incrementExercise, completeRoutine, saveRoutine, deleteRoutine } = useExerciseActions(state, update, addToast);
+  const undo = useUndo();
+  // Eliminar desde la lista (deja Deshacer). Siempre queda al menos una rutina.
+  const removeRoutine = (id) => {
+    if (state.routines.length <= 1) {
+      addToast('Necesitas al menos una rutina');
+      return;
+    }
+    const index = state.routines.findIndex((r) => r.id === id);
+    const routine = state.routines[index];
+    const wasSelected = state.selectedRoutineIds.includes(id);
+    const prevSelected = state.selectedRoutineIds;
+    deleteRoutine(id, { silent: true });
+    undo.offer(routine.name, () =>
+      update((prev) => {
+        const routines = [...prev.routines];
+        routines.splice(Math.min(index, routines.length), 0, routine);
+        return { routines, selectedRoutineIds: wasSelected ? prevSelected : prev.selectedRoutineIds };
+      })
+    );
+  };
   const [editing, setEditing] = useState(null); // null | 'new' | id de rutina
   const editingRoutine = editing && editing !== 'new' ? state.routines.find((r) => r.id === editing) : null;
   const allDone = exTotalCount > 0 && exDoneCount === exTotalCount;
@@ -51,20 +73,23 @@ export default function EjercicioScreen({ state, update, addToast, onNavigate })
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {routineCards.map((r) => (
-          <div key={r.id} style={{ background: 'var(--surface)', border: `1.5px solid ${r.border}`, borderRadius: 18, padding: 16, display: 'flex', alignItems: 'center', gap: 14 }}>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>{r.name}</div>
-              <div style={{ fontSize: 12.5, color: 'var(--text-3)', marginTop: 2 }}>{r.desc}</div>
-              <button onClick={() => setEditing(r.id)} style={{ background: 'none', border: 'none', padding: 0, marginTop: 6, color: '#5c8a68', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Editar</button>
+          <SwipeToDelete key={r.id} radius={18} onEdit={() => setEditing(r.id)} onDelete={() => removeRoutine(r.id)}>
+            <div style={{ background: 'var(--surface)', border: `1.5px solid ${r.border}`, borderRadius: 18, padding: 16, display: 'flex', alignItems: 'center', gap: 14 }}>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>{r.name}</div>
+                <div style={{ fontSize: 12.5, color: 'var(--text-3)', marginTop: 2 }}>{r.desc}</div>
+              </div>
+              <button
+                onClick={() => toggleRoutineSelection(r.id)}
+                style={{ padding: '9px 14px', background: r.btnBg, color: r.btnColor, border: 'none', borderRadius: 999, fontSize: 12.5, fontWeight: 500, cursor: 'pointer' }}
+              >
+                {r.btnLabel}
+              </button>
             </div>
-            <button
-              onClick={() => toggleRoutineSelection(r.id)}
-              style={{ padding: '9px 14px', background: r.btnBg, color: r.btnColor, border: 'none', borderRadius: 999, fontSize: 12.5, fontWeight: 500, cursor: 'pointer' }}
-            >
-              {r.btnLabel}
-            </button>
-          </div>
+          </SwipeToDelete>
         ))}
+        {!undo.pending && <SwipeHint />}
+        <UndoBar undo={undo} />
       </div>
 
       {activeRoutineBlocks.length > 0 && <div style={{ height: 1, background: 'var(--border)', margin: '4px 0' }} />}

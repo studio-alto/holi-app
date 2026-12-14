@@ -67,14 +67,14 @@ export function useExerciseActions(state, update, addToast) {
     addToast('✓ Rutina actualizada');
   };
 
-  const deleteRoutine = (id) => {
+  const deleteRoutine = (id, { silent = false } = {}) => {
     update((prev) => {
       const routines = prev.routines.filter((r) => r.id !== id);
       let selected = prev.selectedRoutineIds.filter((x) => x !== id);
       if (selected.length === 0 && routines.length) selected = [routines[0].id];
       return { routines, selectedRoutineIds: selected };
     });
-    addToast('Rutina eliminada');
+    if (!silent) addToast('Rutina eliminada');
   };
 
   return { toggleRoutineSelection, incrementExercise, completeRoutine, saveRoutine, deleteRoutine };

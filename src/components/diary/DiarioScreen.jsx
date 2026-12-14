@@ -1,6 +1,10 @@
 import { BackIcon, MoodIcon } from '../icons/Icons';
 import { computeDiaryDerived, computeMoodTrends } from '../../utils/diary';
 import { useDiaryActions } from '../../state/useDiaryActions';
+import { useState } from 'react';
+import SwipeToDelete from '../shared/SwipeToDelete';
+import { useUndo, UndoBar, SwipeHint } from '../shared/UndoBar';
+import EditSheet from '../shared/EditSheet';
 
 function DiaryIcon({ size = 20, color = '#91C2F4', strokeWidth = 1.8 }) {
   return (
@@ -65,6 +69,23 @@ function MoodTrends({ state }) {
 export default function DiarioScreen({ state, update, addToast, onNavigate }) {
   const { moods, entries } = computeDiaryDerived(state);
   const { setMood, setDiaryText, saveDiaryEntry } = useDiaryActions(state, update, addToast);
+  const undo = useUndo();
+  const [editingEntry, setEditingEntry] = useState(null);
+  const removeEntry = (id) => {
+    const list = state.diary.entries;
+    const index = list.findIndex((x) => x.id === id);
+    if (index < 0) return;
+    const entry = list[index];
+    update((prev) => ({ diary: { ...prev.diary, entries: prev.diary.entries.filter((x) => x.id !== id) } }));
+    const preview = entry.text.length > 24 ? `${entry.text.slice(0, 24)}…` : entry.text;
+    undo.offer(preview, () =>
+      update((prev) => {
+        const entries = [...prev.diary.entries];
+        entries.splice(Math.min(index, entries.length), 0, entry);
+        return { diary: { ...prev.diary, entries } };
+      })
+    );
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -125,16 +146,32 @@ export default function DiarioScreen({ state, update, addToast, onNavigate }) {
         <div style={{ fontSize: 12.5, color: 'var(--text-3)' }}>Aún no tienes entradas guardadas.</div>
       )}
       {entries.map((e) => (
-        <div key={e.id} style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 16, padding: '14px 16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ display: 'inline-flex', color: 'var(--text-2)' }}>
-              <MoodIcon mood={e.moodKey} size={20} />
-            </span>
-            <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{e.date}</span>
+        <SwipeToDelete key={e.id} onEdit={() => setEditingEntry(e)} onDelete={() => removeEntry(e.id)}>
+          <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 16, padding: '14px 16px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ display: 'inline-flex', color: 'var(--text-2)' }}>
+                <MoodIcon mood={e.moodKey} size={20} />
+              </span>
+              <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{e.date}</span>
+            </div>
+            <div style={{ fontSize: 13.5, color: 'var(--text-2)', marginTop: 6, lineHeight: 1.5 }}>{e.text}</div>
           </div>
-          <div style={{ fontSize: 13.5, color: 'var(--text-2)', marginTop: 6, lineHeight: 1.5 }}>{e.text}</div>
-        </div>
+        </SwipeToDelete>
       ))}
+      {entries.length > 0 && !undo.pending && <SwipeHint />}
+      <UndoBar undo={undo} />
+      {editingEntry && (
+        <EditSheet
+          title="Editar entrada"
+          fields={[{ key: 'text', label: 'Lo que escribiste', type: 'textarea', value: editingEntry.text }]}
+          onSave={({ text }) => {
+            update((prev) => ({ diary: { ...prev.diary, entries: prev.diary.entries.map((x) => (x.id === editingEntry.id ? { ...x, text } : x)) } }));
+            setEditingEntry(null);
+            addToast('✓ Entrada actualizada');
+          }}
+          onCancel={() => setEditingEntry(null)}
+        />
+      )}
     </div>
   );
 }

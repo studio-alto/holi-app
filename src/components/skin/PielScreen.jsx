@@ -4,6 +4,8 @@ import { BackIcon, SkinIcon, SunIcon, MoonIcon, TimerIcon, InfoIcon } from '../i
 import { computeSkinDerived } from '../../utils/skincare';
 import SkinImport from './SkinImport';
 import SwipeToDelete from '../shared/SwipeToDelete';
+import { useUndo, UndoBar, SwipeHint } from '../shared/UndoBar';
+import EditSheet from '../shared/EditSheet';
 
 const TIMER_PRESETS = [30, 60, 90, 120];
 
@@ -104,28 +106,31 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
   };
 
   // Eliminar deja 6 segundos para deshacer.
-  const [undo, setUndo] = useState(null);
-  const undoTimer = useRef(null);
+  const undo = useUndo();
+  const [editing, setEditing] = useState(null);
   const removeSkinStep = (id) => {
-    const list = state.skincare[period] || [];
+    const per = period;
+    const list = state.skincare[per] || [];
     const index = list.findIndex((st) => st.id === id);
     if (index < 0) return;
-    setUndo({ step: list[index], index, period });
-    clearTimeout(undoTimer.current);
-    undoTimer.current = setTimeout(() => setUndo(null), 6000);
+    const step = list[index];
     update((prev) => ({
-      skincare: { ...prev.skincare, [period]: prev.skincare[period].filter((st) => st.id !== id) },
+      skincare: { ...prev.skincare, [per]: prev.skincare[per].filter((st) => st.id !== id) },
     }));
+    undo.offer(step.text, () =>
+      update((prev) => {
+        const next = [...prev.skincare[per]];
+        next.splice(Math.min(index, next.length), 0, step);
+        return { skincare: { ...prev.skincare, [per]: next } };
+      })
+    );
   };
-  const undoRemove = () => {
-    if (!undo) return;
-    update((prev) => {
-      const list = [...prev.skincare[undo.period]];
-      list.splice(Math.min(undo.index, list.length), 0, undo.step);
-      return { skincare: { ...prev.skincare, [undo.period]: list } };
-    });
-    clearTimeout(undoTimer.current);
-    setUndo(null);
+  const saveSkinEdit = ({ text, note }) => {
+    const per = period;
+    update((prev) => ({
+      skincare: { ...prev.skincare, [per]: prev.skincare[per].map((st) => (st.id === editing.id ? { ...st, text, note } : st)) },
+    }));
+    setEditing(null);
   };
 
   const setNewStepText = (e) => update({ newStepText: e.target.value });
@@ -246,7 +251,7 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
       )}
 
       {skinSteps.map((s) => (
-        <SwipeToDelete key={s.id} onDelete={() => removeSkinStep(s.id)}>
+        <SwipeToDelete key={s.id} onDelete={() => removeSkinStep(s.id)} onEdit={() => setEditing((state.skincare[period] || []).find((st) => st.id === s.id))}>
         <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 16, padding: '13px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
           <button
             aria-label="Marcar paso"
@@ -269,14 +274,18 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
         </SwipeToDelete>
       ))}
 
-      {skinSteps.length > 0 && !undo && (
-        <div style={{ textAlign: 'center', fontSize: 11.5, color: 'var(--text-3)', marginTop: -4 }}>Desliza un paso a la izquierda para eliminarlo</div>
-      )}
-      {undo && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, background: 'var(--ink)', color: 'var(--on-ink)', borderRadius: 14, padding: '10px 14px', fontSize: 13 }}>
-          <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Eliminaste «{undo.step.text}»</span>
-          <button onClick={undoRemove} style={{ flex: 'none', background: 'none', border: 'none', color: '#E9AF6E', fontWeight: 700, fontSize: 13, cursor: 'pointer', padding: 0 }}>Deshacer</button>
-        </div>
+      {skinSteps.length > 0 && !undo.pending && <SwipeHint />}
+      <UndoBar undo={undo} />
+      {editing && (
+        <EditSheet
+          title="Editar paso"
+          fields={[
+            { key: 'text', label: 'Producto o paso', value: editing.text },
+            { key: 'note', label: 'Nota', value: editing.note || '', optional: true, placeholder: 'Ej. Solo de noche' },
+          ]}
+          onSave={saveSkinEdit}
+          onCancel={() => setEditing(null)}
+        />
       )}
 
       <div style={{ display: 'flex', gap: 8 }}>

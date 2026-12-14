@@ -1,4 +1,6 @@
-import { BackIcon, PillIcon, CheckIcon, CloseIcon } from '../icons/Icons';
+import { BackIcon, PillIcon, CheckIcon } from '../icons/Icons';
+import SwipeToDelete from '../shared/SwipeToDelete';
+import { useUndo, UndoBar, SwipeHint } from '../shared/UndoBar';
 import { useMedsActions } from '../../state/useMedsActions';
 import { formatTime12h, getNextDose, dosesToday, scheduleLabel, WEEKDAY_NAMES } from '../../utils/medSchedule';
 
@@ -41,7 +43,21 @@ function DoseToggles({ med, onToggle }) {
 }
 
 export default function MedsScreen({ state, update, addToast, onNavigate }) {
-  const { editMed, openAddMed, toggleMedTaken, removeMed, toggleMedEdit } = useMedsActions(state, update, addToast);
+  const { editMed, openAddMed, toggleMedTaken } = useMedsActions(state, update, addToast);
+  const undo = useUndo();
+  const removeMed = (id) => {
+    const index = state.meds.findIndex((m) => m.id === id);
+    if (index < 0) return;
+    const med = state.meds[index];
+    update((prev) => ({ meds: prev.meds.filter((m) => m.id !== id) }));
+    undo.offer(med.name, () =>
+      update((prev) => {
+        const meds = [...prev.meds];
+        meds.splice(Math.min(index, meds.length), 0, med);
+        return { meds };
+      })
+    );
+  };
   const nextMed = getNextDose(state.meds);
 
   return (
@@ -60,13 +76,6 @@ export default function MedsScreen({ state, update, addToast, onNavigate }) {
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8, flex: 'none', marginLeft: 8 }}>
-          {state.meds.length > 0 && <button
-            aria-label="Editar lista"
-            onClick={toggleMedEdit}
-            style={{ width: 66, height: 38, borderRadius: 999, background: 'var(--surface2)', color: 'var(--text-2)', border: '1px solid var(--border)', fontSize: 10.5, fontWeight: 600, cursor: 'pointer' }}
-          >
-            {state.medEditMode ? 'Listo' : 'Editar'}
-          </button>}
           <button
             aria-label="Agregar medicamento"
             onClick={openAddMed}
@@ -116,28 +125,19 @@ export default function MedsScreen({ state, update, addToast, onNavigate }) {
       </div>}
 
       {state.meds.map((m) => (
-        <div key={m.id} style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: '14px 16px', display: 'flex', gap: 12, alignItems: 'center', position: 'relative', overflow: 'hidden' }}>
-          <div
-            onClick={state.medEditMode ? () => editMed(m.id) : undefined}
-            style={{ flex: 1, paddingLeft: 6, cursor: state.medEditMode ? 'pointer' : 'default' }}
-          >
-            <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--text)' }}>{m.name}</div>
-            <div style={{ fontSize: 12.5, color: 'var(--text-2)', marginTop: 2 }}>{[m.dose, scheduleLabel(m)].filter(Boolean).join(' · ')}</div>
-            {m.notes && <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>{m.notes}</div>}
-          </div>
-          {state.medEditMode ? (
-            <button
-              aria-label="Eliminar medicamento"
-              onClick={() => removeMed(m.id)}
-              style={{ width: 32, height: 32, flex: 'none', borderRadius: '50%', border: 'none', background: 'var(--rose-dark)', color: '#fff', fontSize: 15, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
-            >
-              <CloseIcon size={14} />
-            </button>
-          ) : (
+        <SwipeToDelete key={m.id} radius={18} onEdit={() => editMed(m.id)} onDelete={() => removeMed(m.id)}>
+          <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: '14px 16px', display: 'flex', gap: 12, alignItems: 'center', position: 'relative', overflow: 'hidden' }}>
+            <div style={{ flex: 1, paddingLeft: 6, minWidth: 0 }}>
+              <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--text)' }}>{m.name}</div>
+              <div style={{ fontSize: 12.5, color: 'var(--text-2)', marginTop: 2 }}>{[m.dose, scheduleLabel(m)].filter(Boolean).join(' · ')}</div>
+              {m.notes && <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>{m.notes}</div>}
+            </div>
             <DoseToggles med={m} onToggle={toggleMedTaken} />
-          )}
-        </div>
+          </div>
+        </SwipeToDelete>
       ))}
+      {state.meds.length > 0 && !undo.pending && <SwipeHint />}
+      <UndoBar undo={undo} />
 
       {state.meds.length === 0 && (
         <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: '22px 18px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
