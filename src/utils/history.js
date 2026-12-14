@@ -1,3 +1,4 @@
+import { stepsForDay } from './skincare';
 import { doseCounts } from './medSchedule';
 // Registro diario real de Holí.
 //
@@ -27,8 +28,8 @@ const isRoutineDone = (r) => r.exercises.length > 0 && r.exercises.every((ex) =>
 // Resumen del día en curso, a partir del estado "vivo".
 export function snapshotToday(state) {
   const meds = state.meds || [];
-  const am = (state.skincare && state.skincare.am) || [];
-  const pm = (state.skincare && state.skincare.pm) || [];
+  const am = stepsForDay((state.skincare && state.skincare.am) || []);
+  const pm = stepsForDay((state.skincare && state.skincare.pm) || []);
   const activeRoutines = (state.routines || []).filter((r) => (state.selectedRoutineIds || []).includes(r.id));
   const today = dateKey();
 

@@ -127,6 +127,9 @@ export const defaultState = {
     // then, since Piel isn't reachable before onboardingDone anyway.
     am: [],
     pm: [],
+    // Tema de cada noche por día (0 = domingo), p. ej. { 1: 'Retinol' }, y notas propias.
+    themes: { am: {}, pm: {} },
+    notes: [],
   },
   newStepText: '',
 

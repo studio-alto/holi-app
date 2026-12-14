@@ -1,6 +1,6 @@
 import { playSound } from '../../utils/sound';
 import { useEffect, useRef, useState } from 'react';
-import { BackIcon, SkinIcon, SunIcon, MoonIcon, TimerIcon, CloseIcon } from '../icons/Icons';
+import { BackIcon, SkinIcon, SunIcon, MoonIcon, TimerIcon, CloseIcon, InfoIcon } from '../icons/Icons';
 import { computeSkinDerived } from '../../utils/skincare';
 import SkinImport from './SkinImport';
 
@@ -12,8 +12,17 @@ function formatTimer(sec) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+const DAY_SHORT = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+const DAY_FULL = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
 export default function PielScreen({ state, update, addToast, onNavigate }) {
-  const { period, periodLabel, skinDone, skinTotal, skinPct, skinSteps } = computeSkinDerived(state);
+  const today = new Date().getDay();
+  const [viewDay, setViewDay] = useState(today);
+  const isToday = viewDay === today;
+  const { period, periodLabel, skinDone, skinTotal, skinPct, skinSteps } = computeSkinDerived(state, viewDay);
+  const byDay = (state.skincare[state.skincare.period] || []).some((st) => Array.isArray(st.days));
+  const theme = ((state.skincare.themes || {})[state.skincare.period] || {})[viewDay];
+  const skinNotes = state.skincare.notes || [];
 
   const [timerDuration, setTimerDuration] = useState(60);
   const [timerRemaining, setTimerRemaining] = useState(60);
@@ -112,14 +121,19 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
   // Guarda la rutina importada: reemplaza o agrega sin repetir pasos.
   const saveImported = (result, mode) => {
     let n = Date.now();
-    const toSteps = (list) => list.map((st) => ({ id: n++, text: st.text, note: st.note, done: false }));
+    const toSteps = (list) => list.map((st) => ({ id: n++, text: st.text, note: st.note, ...(st.days ? { days: st.days } : {}), done: false }));
     update((prev) => {
       const merge = (current, incoming) => {
         if (mode !== 'append') return toSteps(incoming);
         const have = new Set(current.map((st) => st.text.toLowerCase()));
         return [...current, ...toSteps(incoming.filter((st) => !have.has(st.text.toLowerCase())))];
       };
-      return { skincare: { ...prev.skincare, am: merge(prev.skincare.am, result.am), pm: merge(prev.skincare.pm, result.pm) } };
+      const oldThemes = prev.skincare.themes || { am: {}, pm: {} };
+      const themes = mode === 'append'
+        ? { am: { ...oldThemes.am, ...result.themes.am }, pm: { ...oldThemes.pm, ...result.themes.pm } }
+        : result.themes;
+      const notes = mode === 'append' ? [...new Set([...(prev.skincare.notes || []), ...result.notes])] : result.notes;
+      return { skincare: { ...prev.skincare, am: merge(prev.skincare.am, result.am), pm: merge(prev.skincare.pm, result.pm), themes, notes } };
     });
     setImportOpen(false);
     playSound('success');
@@ -173,8 +187,32 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
         </button>
       </div>
 
+      {byDay && (
+        <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 16, padding: '12px 12px 10px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 4 }}>
+            {[1, 2, 3, 4, 5, 6, 0].map((d) => {
+              const sel = d === viewDay;
+              return (
+                <button
+                  key={d}
+                  onClick={() => setViewDay(d)}
+                  aria-pressed={sel}
+                  aria-label={DAY_FULL[d]}
+                  style={{ width: 36, height: 36, borderRadius: '50%', border: d === today && !sel ? '1.5px solid #E9AF6E' : '1.5px solid transparent', background: sel ? '#F3E1CC' : 'transparent', color: sel ? '#8A5A24' : 'var(--text-2)', fontSize: 12.5, fontWeight: sel ? 700 : 500, cursor: 'pointer', padding: 0 }}
+                >
+                  {DAY_SHORT[d]}
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ textAlign: 'center', fontSize: 12.5, color: 'var(--text-2)', marginTop: 8 }}>
+            <b style={{ color: '#8A5A24' }}>{isToday ? 'Hoy' : DAY_FULL[viewDay]}</b>{theme ? ` · ${theme}` : ''}
+          </div>
+        </div>
+      )}
+
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ fontSize: 13.5, fontWeight: 500, color: 'var(--text-2)' }}>PROGRESO {periodLabel}</div>
+        <div style={{ fontSize: 13.5, fontWeight: 500, color: 'var(--text-2)' }}>{isToday ? 'PROGRESO' : 'PASOS DEL'} {isToday ? periodLabel : DAY_FULL[viewDay].toUpperCase()}</div>
         <div style={{ fontSize: 13.5, fontWeight: 500, color: 'var(--text)' }}>{skinDone}/{skinTotal}</div>
       </div>
       <div style={{ height: 8, background: 'var(--surface2)', borderRadius: 4, overflow: 'hidden' }}>
@@ -193,9 +231,10 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
             aria-label="Marcar paso"
             role="checkbox"
             aria-checked={s.done}
-            onClick={() => toggleSkinStep(s.id)}
+            onClick={() => isToday && toggleSkinStep(s.id)}
+            disabled={!isToday}
             style={{
-              width: 22, height: 22, flex: 'none', borderRadius: '50%',
+              width: 22, height: 22, flex: 'none', borderRadius: '50%', visibility: isToday ? 'visible' : 'hidden',
               border: `1.5px solid ${s.done ? '#E9AF6E' : 'var(--border)'}`,
               background: s.done ? '#E9AF6E' : 'transparent',
               cursor: 'pointer', opacity: 0.8,
@@ -243,6 +282,20 @@ export default function PielScreen({ state, update, addToast, onNavigate }) {
           <span style={{ display: 'block', fontSize: 12, color: 'var(--text-3)' }}>Pega tus productos y Holí los ordena en mañana y noche</span>
         </span>
       </button>
+
+      {skinNotes.length > 0 && (
+        <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 16, padding: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: '#8A5A24', marginBottom: 6 }}>
+            <InfoIcon size={15} color="#8A5A24" /> Tus notas
+          </div>
+          {skinNotes.map((n) => (
+            <div key={n} style={{ display: 'flex', gap: 8, fontSize: 12.5, color: 'var(--text-2)', lineHeight: 1.5, padding: '3px 0' }}>
+              <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#E9AF6E', flex: 'none', marginTop: 8 }} />
+              {n}
+            </div>
+          ))}
+        </div>
+      )}
 
       {importOpen && (
         <SkinImport

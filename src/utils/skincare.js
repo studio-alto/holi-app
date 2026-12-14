@@ -1,6 +1,9 @@
-export function computeSkinDerived(state) {
+// Pasos que tocan un día (0 = domingo). Los pasos sin "days" van todos los días.
+export const stepsForDay = (list, day = new Date().getDay()) => (list || []).filter((st) => !Array.isArray(st.days) || st.days.includes(day));
+
+export function computeSkinDerived(state, day = new Date().getDay()) {
   const period = state.skincare.period;
-  const skinList = state.skincare[period];
+  const skinList = stepsForDay(state.skincare[period], day);
   const skinDoneCount = skinList.filter((st) => st.done).length;
   const skinPct = skinList.length ? Math.round((skinDoneCount / skinList.length) * 100) : 0;
 
@@ -9,10 +12,12 @@ export function computeSkinDerived(state) {
     done: st.done,
     text: `${i + 1}. ${st.text}`,
     note: st.note,
+    days: st.days,
   }));
 
-  const nextSkinStep = state.skincare.am.find((st) => !st.done);
-  const homeSkinNextText = state.skincare.am.length === 0
+  const amToday = stepsForDay(state.skincare.am);
+  const nextSkinStep = amToday.find((st) => !st.done);
+  const homeSkinNextText = amToday.length === 0
     ? 'Configura tu rutina'
     : nextSkinStep
       ? `${nextSkinStep.text} próximo paso`

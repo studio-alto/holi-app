@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import FixedOverlayLayer from '../shared/FixedOverlayLayer';
 import { CloseIcon, SunIcon, MoonIcon, InfoIcon } from '../icons/Icons';
-import { organizeSkinRoutine } from '../../utils/skinImport';
+import { organizeSkinRoutine, DAY_NAMES } from '../../utils/skinImport';
 
 const PEACH = '#F3E1CC';
 const PEACH_TEXT = '#8A5A24';
@@ -111,6 +111,24 @@ export default function SkinImport({ hasRoutine, onSave, onCancel }) {
               </div>
               <StepList title="Mañana" Icon={SunIcon} steps={result.am} onRemove={(i) => remove('am', i)} />
               <StepList title="Noche" Icon={MoonIcon} steps={result.pm} onRemove={(i) => remove('pm', i)} />
+
+              {Object.keys(result.themes.pm).length > 0 && (
+                <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 16, padding: 14 }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: PEACH_TEXT, marginBottom: 6 }}>Cada noche</div>
+                  {[1, 2, 3, 4, 5, 6, 0].filter((d) => result.themes.pm[d]).map((d) => (
+                    <div key={d} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, padding: '3px 0', color: 'var(--text-2)' }}>
+                      <span>{DAY_NAMES[d]}</span>
+                      <span style={{ color: 'var(--text)', fontWeight: 600 }}>{result.themes.pm[d]}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {result.notes.length > 0 && (
+                <div style={{ fontSize: 12, color: 'var(--text-3)', lineHeight: 1.5 }}>
+                  También guardamos tus {result.notes.length} notas; las verás al final de Piel.
+                </div>
+              )}
 
               {result.tips.map((t) => (
                 <div key={t} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', background: 'var(--gold-light)', borderRadius: 14, padding: '10px 12px', fontSize: 12.5, color: 'var(--gold-text)', lineHeight: 1.5 }}>

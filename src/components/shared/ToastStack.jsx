@@ -7,7 +7,7 @@ export default function ToastStack({ toasts }) {
       <div
         style={{
           position: 'absolute',
-          bottom: 24,
+          bottom: 'calc(100px + env(safe-area-inset-bottom, 0px))',
           left: '50%',
           transform: 'translateX(-50%)',
           display: 'flex',
@@ -29,7 +29,7 @@ export default function ToastStack({ toasts }) {
               padding: '11px 18px',
               borderRadius: 999,
               boxShadow: '0 8px 24px rgba(0,0,0,0.22)',
-              animation: 'toastIn 0.3s ease',
+              animation: 'toastUp 0.3s ease',
               maxWidth: '86%',
               textAlign: 'center',
             }}
