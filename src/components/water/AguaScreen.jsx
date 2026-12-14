@@ -179,9 +179,9 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
           </button>
         </div>
         {goalOpen && (
-          <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-            <div style={{ flex: 1, display: 'flex', alignItems: 'center', background: 'var(--surface2)', borderRadius: 12, padding: '0 12px', border: '1px solid var(--border)' }}>
-              <input aria-label="Meta diaria en ml" type="number" inputMode="numeric" value={goalDraft} onChange={(e) => setGoalDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && saveGoal()} style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', padding: '10px 0', fontSize: 16, color: 'var(--text)', fontFamily: 'inherit', outline: 'none' }} />
+          <div style={{ display: 'flex', gap: 8, marginTop: 10, minWidth: 0 }}>
+            <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', background: 'var(--surface2)', borderRadius: 12, padding: '0 12px', border: '1px solid var(--border)' }}>
+              <input aria-label="Meta diaria en ml" type="number" inputMode="numeric" value={goalDraft} onChange={(e) => setGoalDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && saveGoal()} style={{ flex: 1, minWidth: 0, width: '100%', border: 'none', background: 'transparent', padding: '10px 0', fontSize: 16, color: 'var(--text)', fontFamily: 'inherit', outline: 'none' }} />
               <span style={{ fontSize: 13, color: 'var(--text-3)' }}>ml / día</span>
             </div>
             <button onClick={saveGoal} style={{ padding: '0 16px', background: 'var(--ink)', color: 'var(--on-ink)', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Guardar</button>
@@ -238,8 +238,8 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
 
       {customOpen ? (
         <div style={{ background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 18, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <div style={{ flex: 1, display: 'flex', alignItems: 'center', background: 'var(--surface2)', borderRadius: 12, padding: '0 12px', border: '1px solid var(--border)' }}>
+          <div style={{ display: 'flex', gap: 8, minWidth: 0 }}>
+            <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', background: 'var(--surface2)', borderRadius: 12, padding: '0 12px', border: '1px solid var(--border)' }}>
               <input
                 aria-label="Cantidad de agua en ml"
                 type="number"
@@ -249,11 +249,11 @@ export default function AguaScreen({ state, update, addToast, onNavigate }) {
                 value={customMl}
                 onChange={(e) => setCustomMl(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addCustom()}
-                style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', padding: '12px 0', fontSize: 18, fontWeight: 600, color: 'var(--text)', fontFamily: 'inherit', outline: 'none' }}
+                style={{ flex: 1, minWidth: 0, width: '100%', border: 'none', background: 'transparent', padding: '12px 0', fontSize: 18, fontWeight: 600, color: 'var(--text)', fontFamily: 'inherit', outline: 'none' }}
               />
               <span style={{ fontSize: 14, color: 'var(--text-3)', fontWeight: 600 }}>ml</span>
             </div>
-            <button onClick={addCustom} style={{ padding: '0 18px', background: 'var(--ink)', color: 'var(--on-ink)', border: 'none', borderRadius: 999, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+            <button onClick={addCustom} style={{ flex: 'none', padding: '0 18px', background: 'var(--ink)', color: 'var(--on-ink)', border: 'none', borderRadius: 999, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
               Agregar
             </button>
           </div>
